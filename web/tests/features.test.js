@@ -359,6 +359,8 @@ test('enlarges the header brand icon into the free header space without growing 
   }
   // Die Kartengroesse bleibt unveraendert.
   assertCss('#map', { height: 'min(74vh, 760px)', 'min-height': '390px' });
+  // Mobil: kompaktere Karte, damit die unteren Buttons der Etappenansicht sichtbar bleiben.
+  assertCss('#map', { 'min-height': '240px' }, '@media (max-width: 768px)');
 });
 
 test('shares the updated tank monogram across header, favicon and PWA icon URLs', async () => {

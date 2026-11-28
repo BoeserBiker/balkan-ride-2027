@@ -810,8 +810,8 @@ h1, h2, h3, p { margin-top: 0; }
   .map-panel {
     top: auto;
     display: flex;
-    min-height: calc(100vh - 108px - env(safe-area-inset-bottom, 0px));
-    min-height: calc(100svh - 108px - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100vh - 176px - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100svh - 176px - env(safe-area-inset-bottom, 0px));
     flex-direction: column;
   }
   .map-panel { margin-top: 0; padding-top: 4px; padding-bottom: 6px; }
@@ -822,7 +822,7 @@ h1, h2, h3, p { margin-top: 0; }
   .mobile-map-context h2 { min-width: 0; margin: 0; font-size: calc(clamp(17px, 4.7vw, 22px) * var(--font-scale)); line-height: 1.2; overflow-wrap: anywhere; }
   .mobile-stage-title { margin-top: 0; }
   .journey-heading, .day-detail > .day-meta, .day-detail > .day-title { display: none; }
-  #map { height: auto; min-height: 330px; flex: 1; }
+  #map { height: auto; min-height: 240px; flex: 1; }
   .mobile-day-navigation[hidden] { display: none; }
   .elevation-content::before { display: block; margin-top: 8px; color: var(--muted); font-size: calc(12px * var(--font-scale)); content: "Tippen oder ziehen"; }
   .elevation-chart { touch-action: pan-y; }
