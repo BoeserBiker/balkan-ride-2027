@@ -226,20 +226,41 @@ function renderGalleryVideo(video, urls, index) {
   `;
 }
 
+function isGalleryVideoAvailable(video, urls) {
+  if (video.typ === 'youtube') {
+    return Boolean(youtubeVideoId(video.quelle)) && Boolean(youtubeVideoId(video.quelle));
+  }
+  return Boolean(urls[video.quelle]);
+}
+
 export function renderMediaGallery(days, { assetUrls }) {
   const urls = mediaPathMap(assetUrls);
   return `${days.map(({ frontmatter }, dayIndex) => {
     const dayLabel = String(frontmatter.tag).padStart(2, '0');
-    const photos = frontmatter.bilder.map((photo, index) => `
+    // Lightbox-Indizes müssen lückenlos sein, damit Vor/Zurück in der Galerie funktionieren.
+    let lightboxIndex = 0;
+    const photos = frontmatter.bilder.map((photo) => {
+      const entryIndex = lightboxIndex;
+      if (urls[photo.datei]) {
+        lightboxIndex += 1;
+      }
+      return `
       <div class="media-gallery-entry" data-media-type="photo">
-        ${renderPhoto(photo, urls, index)}
+        ${renderPhoto(photo, urls, entryIndex)}
       </div>
-    `).join('');
-    const videos = frontmatter.videos.map((video, index) => `
+    `;
+    }).join('');
+    const videos = frontmatter.videos.map((video) => {
+      const entryIndex = lightboxIndex;
+      if (isGalleryVideoAvailable(video, urls)) {
+        lightboxIndex += 1;
+      }
+      return `
       <div class="media-gallery-entry" data-media-type="video">
-        ${renderGalleryVideo(video, urls, frontmatter.bilder.length + index)}
+        ${renderGalleryVideo(video, urls, entryIndex)}
       </div>
-    `).join('');
+    `;
+    }).join('');
     return `
       <article class="media-gallery-stage" data-media-stage data-day-index="${dayIndex}">
         <header class="media-gallery-stage-heading">

@@ -1,7 +1,12 @@
 {
-  "version": "v2.160",
-  "serviceWorkerCache": "v173",
+  "version": "v2.161",
+  "serviceWorkerCache": "v174",
   "serviceWorkerHistory": [
+    {
+      "version": "v174",
+      "date": "2026-11-30",
+      "message": "fix(galerie): Lightbox-Indizes lueckenlos, damit Vor/Zurueck-Buttons in der Galerie funktionieren"
+    },
     {
       "version": "v173",
       "date": "2026-11-29",
@@ -419,6 +424,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.161",
+      "date": "2026-11-30",
+      "message": "fix(galerie): Lightbox-Indizes lueckenlos, damit Vor/Zurueck-Buttons in der Galerie funktionieren"
+    },
     {
       "version": "v2.160",
       "date": "2026-11-29",
