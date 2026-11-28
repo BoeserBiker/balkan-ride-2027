@@ -907,3 +907,7 @@ h1, h2, h3, p { margin-top: 0; }
 @media (max-width: 458px) {
   :root[data-font-size="5"] .site-header { --nav-row: 2; --nav-column: 1 / -1; --nav-justify: space-between; }
 }
+/* Mobile Etappenansicht: Karte waechst nach unten, damit die GPX-Buttons naeher an die untere Navigationsleiste ruecken. */
+@media (max-width: 768px) {
+  .map-panel { min-height: calc(100vh - 152px - env(safe-area-inset-bottom, 0px)); min-height: calc(100svh - 152px - env(safe-area-inset-bottom, 0px)); }
+}

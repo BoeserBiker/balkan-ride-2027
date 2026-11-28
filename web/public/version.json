@@ -1,7 +1,12 @@
 {
-  "version": "v2.159",
-  "serviceWorkerCache": "v172",
+  "version": "v2.160",
+  "serviceWorkerCache": "v173",
   "serviceWorkerHistory": [
+    {
+      "version": "v173",
+      "date": "2026-11-29",
+      "message": "fix(ui): Etappenansicht mobil - Karte vergroessert, damit die Buttons weiter nach unten ruecken"
+    },
     {
       "version": "v172",
       "date": "2026-11-29",
@@ -414,6 +419,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.160",
+      "date": "2026-11-29",
+      "message": "fix(ui): Etappenansicht mobil - Karte vergroessert, damit die Buttons weiter nach unten ruecken"
+    },
     {
       "version": "v2.159",
       "date": "2026-11-29",
