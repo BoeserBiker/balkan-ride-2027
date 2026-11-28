@@ -19,6 +19,7 @@ import {
   directionsUrl, escapeDisplayText, getNavigationApp, setNavigationApp,
 } from './html.js';
 import { MOBILE_UPDATE_QUERY, mobileUpdatesEnabled } from './update-policy.js';
+import { bindIosDownloads } from './gpx-download.js';
 
 const APP_VERSION = __APP_VERSION__;
 const app = document.querySelector('#app');
@@ -291,7 +292,7 @@ function renderShell() {
             <div class="gpx-downloads">
               <a id="gpx-download" class="button button-primary" hidden>GPX</a>
               <a id="maps-navigation" class="button button-primary" target="_blank" rel="noopener noreferrer">Navigation</a>
-              <a class="button button-secondary" href="${import.meta.env.BASE_URL}assets/gpx/balkan-ride-2027-alle-etappen.zip" download>ZIP</a>
+              <a id="zip-download" class="button button-secondary" href="${import.meta.env.BASE_URL}assets/gpx/balkan-ride-2027-alle-etappen.zip" download>ZIP</a>
             </div>
           </div>
         </section>
@@ -860,6 +861,7 @@ function renderApp() {
   );
   const tourMap = createTourMap(L, roadbookDays, document.querySelector('#tour-map-status'));
   map.setTourTrackHandler(tourMap.updateDay);
+  bindIosDownloads([document.querySelector('#gpx-download'), document.querySelector('#zip-download')]);
   onStartShown = () => requestAnimationFrame(() => tourMap.resize());
   if (activeView === 'start') onStartShown();
   settings.setThemeChangeHandler(map.setTheme);

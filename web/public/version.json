@@ -1,7 +1,12 @@
 {
-  "version": "v2.158",
-  "serviceWorkerCache": "v171",
+  "version": "v2.159",
+  "serviceWorkerCache": "v172",
   "serviceWorkerHistory": [
+    {
+      "version": "v172",
+      "date": "2026-11-29",
+      "message": "fix(ios): GPX- und ZIP-Download ueber Teilen-Dialog, damit die App nicht verlassen wird"
+    },
     {
       "version": "v171",
       "date": "2026-11-28",
@@ -409,6 +414,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.159",
+      "date": "2026-11-29",
+      "message": "fix(ios): GPX- und ZIP-Download ueber Teilen-Dialog, damit die App nicht verlassen wird"
+    },
     {
       "version": "v2.158",
       "date": "2026-11-28",
