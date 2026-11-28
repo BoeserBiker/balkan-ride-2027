@@ -1261,11 +1261,17 @@ def collect_context(issue: dict) -> dict:
 
 
 def normalize_plan(plan: str) -> str:
-    """Entfernt Einleitungstext vor der Überschrift und ersetzt einen abgewandelten Schlusssatz."""
+    """Entfernt Einleitungstext vor der Überschrift, wandelt Markdown-Abschnittsüberschriften (###) in **Fett**-Zeilen um und ersetzt einen abgewandelten Schlusssatz."""
     heading = re.search(rf"^{re.escape(PLAN_HEADING)}[ \t]*$", plan, re.MULTILINE)
     if not heading:
         return plan
     plan = plan[heading.start():].rstrip()
+    plan = re.sub(
+        r"^#{3,6}[ \t]+\**([^*\n]*?:?)\**[ \t]*$",
+        lambda m: f"**{m[1].strip()}**" if m[1].endswith(":") else f"**{m[1].strip()}:**",
+        plan,
+        flags=re.MULTILINE,
+    )
     if not plan.endswith(PLAN_FOOTER):
         lines = plan.split("\n")
         if lines[-1].lstrip("*_ ").startswith("Freigabe erteilen"):
