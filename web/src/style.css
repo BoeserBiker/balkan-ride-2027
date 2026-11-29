@@ -497,6 +497,7 @@ h1, h2, h3, p { margin-top: 0; }
 .slideshow-toggle { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 8px; color: var(--text); font-size: calc(12px * var(--font-scale)); line-height: 1.35; cursor: pointer; }
 .slideshow-toggle input { width: 44px; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .slideshow-toggle input:focus-visible { outline: 2px solid var(--marker-highlight); outline-offset: 2px; }
+.update-notice-description { margin: 0; color: var(--muted); font-size: calc(12px * var(--font-scale)); line-height: 1.4; overflow-wrap: anywhere; }
 .slideshow-setting { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; align-items: center; gap: 10px; margin-bottom: 8px; }
 .slideshow-setting span { color: var(--text); font-size: calc(12px * var(--font-scale)); line-height: 1.35; }
 .slideshow-setting input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-raised); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; }
@@ -642,6 +643,13 @@ h1, h2, h3, p { margin-top: 0; }
 .tour-selfcheck .tour-note { margin: .4rem 0 0; }
 .tour-status-list { margin: 0; padding-left: 1.1rem; list-style: disc; color: var(--muted); font-size: .875rem; line-height: 1.65; }
 .tour-status-list li + li { margin-top: .4rem; }
+.tour-join > h2,
+section[aria-labelledby="tour-status-title"] > h2 { font-size: calc(clamp(1.25rem, 3.5vw, 1.75rem) * .5); }
+.tour-join-list { font-size: calc(.9375rem * .5); }
+.tour-selfcheck legend { font-size: calc(.875rem * .5); }
+.tour-check { font-size: calc(.875rem * .5); }
+.tour-selfcheck .tour-note { font-size: calc(.8125rem * .5); }
+.tour-status-list { font-size: calc(.875rem * .5); }
 .tour-itinerary { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); list-style: none; }
 .tour-itinerary li + li { border-top: 1px solid var(--line); }
 .tour-itinerary a { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 48px; padding: .5rem .9rem; border: 1px solid transparent; color: var(--text); font-size: .875rem; line-height: 1.35; text-decoration: none; }

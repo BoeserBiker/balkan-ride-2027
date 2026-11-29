@@ -645,6 +645,18 @@ test('participation and contact come only from the tour data', () => {
   assert.doesNotMatch(pageText(open), /Motorräder|Solo|Kontakt aufnehmen/);
 });
 
+test('participation and planning use half-size lower-section typography', () => {
+  const heading = css.declarations('.tour-join > h2');
+  const statusHeading = css.declarations('section[aria-labelledby="tour-status-title"] > h2');
+  assert.equal(heading['font-size'], 'calc(clamp(1.25rem, 3.5vw, 1.75rem) * .5)');
+  assert.equal(statusHeading['font-size'], 'calc(clamp(1.25rem, 3.5vw, 1.75rem) * .5)');
+  assert.equal(css.declarations('.tour-join-list')['font-size'], 'calc(.9375rem * .5)');
+  assert.equal(css.declarations('.tour-selfcheck legend')['font-size'], 'calc(.875rem * .5)');
+  assert.equal(css.declarations('.tour-check')['font-size'], 'calc(.875rem * .5)');
+  assert.equal(css.declarations('.tour-selfcheck .tour-note')['font-size'], 'calc(.8125rem * .5)');
+  assert.equal(css.declarations('.tour-status-list')['font-size'], 'calc(.875rem * .5)');
+});
+
 test('self-check is informational only and never blocks the entry', () => {
   const document = render(days, info);
   const boxes = [...document.querySelectorAll('input[data-selfcheck]')];

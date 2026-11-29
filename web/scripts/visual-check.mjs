@@ -574,6 +574,7 @@ async function runLandingChecks(page, record, shot) {
     const summary = document.querySelector('.tour-mobile-summary').getBoundingClientRect();
     const points = [...document.querySelectorAll('#tour-map .tour-map-point')];
     const attribution = document.querySelector('#tour-map .leaflet-control-attribution').getBoundingClientRect();
+    const navigation = document.querySelector('.site-nav').getBoundingClientRect();
     const visiblePoints = points.filter((point) => {
       const rect = point.getBoundingClientRect();
       const x = (rect.left + rect.right) / 2;
@@ -591,6 +592,8 @@ async function runLandingChecks(page, record, shot) {
     }))).reduce((sum, count) => sum + count, 0);
     return {
       width: map.width, height: map.height, left: map.left, top: map.top, heroRight: hero.right, heroBottom: hero.bottom,
+      attribution: { top: attribution.top, bottom: attribution.bottom, left: attribution.left, right: attribution.right },
+      navigation: { top: navigation.top, bottom: navigation.bottom, left: navigation.left, right: navigation.right },
       copyBottom: document.querySelector('.tour-hero-copy').getBoundingClientRect().bottom,
       mapBottom: document.querySelector('.tour-map-panel').getBoundingClientRect().bottom,
       highlight: { left: highlight.left, right: highlight.right, top: highlight.top, bottom: highlight.bottom },
@@ -654,6 +657,11 @@ async function runLandingChecks(page, record, shot) {
       && (page.viewportSize().width >= 768 ? tourMap.left >= tourMap.heroRight : tourMap.top >= tourMap.heroBottom)
       && tourMap.status.trim() === 'Vorläufige Tourkarte · keine Navigation',
     `Karte=${Math.round(tourMap.width)}×${Math.round(tourMap.height)}px; sichtbare Punkte=${tourMap.visiblePoints}/${2 * tourMap.days}; Tracks=${tourMap.tracks}/${tourMap.expectedTracks}; ${tourMap.status}`);
+  const narrowLeafletClear = page.viewportSize().width > 390
+    || (tourMap.attribution.top >= tourMap.navigation.bottom - 1 && tourMap.top >= tourMap.navigation.bottom - 1);
+  recordChange('Karte: Leaflet-Attribution bleibt auf schmalen iPhones unter der Navigation',
+    narrowLeafletClear,
+    `Viewport=${page.viewportSize().width}px; Navigation unten=${Math.round(tourMap.navigation.bottom)}px; Karte oben=${Math.round(tourMap.top)}px; Attribution oben=${Math.round(tourMap.attribution.top)}px`);
 
   recordChange('Tourübersicht: kompakter mobiler Einstieg und Desktop-Layout',
     page.viewportSize().width < 768
@@ -1013,6 +1021,55 @@ async function runCurrentChangeChecks(page, record, shot) {
   await page.waitForFunction(() => document.documentElement.dataset.fontSize === '2');
 }
 
+async function checkGalleryNavigation(page, record, viewport) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#media-stage-filter').selectOption('2');
+  await page.locator('[data-media-stage][data-day-index="2"] .media-stage-jump').click();
+  const stageJump = await page.evaluate(() => ({
+    hash: location.hash,
+    visible: !document.querySelector('#roadbook').hidden,
+    selected: document.querySelector('.day-link[aria-current="step"]')?.dataset.dayIndex,
+    scroll: window.scrollY,
+  }));
+  record('Galerie: „Etappe ansehen“ öffnet ausgewählte Etappe oben',
+    stageJump.hash === '#roadbook' && stageJump.visible && stageJump.selected === '2' && stageJump.scroll <= 2,
+    `Ansicht=${stageJump.hash}; Etappenindex=${stageJump.selected}; scrollY=${stageJump.scroll}`);
+
+  await page.click('.site-nav a[href="#media"]');
+  if (viewport.width <= 768) {
+    await page.locator('#media-type-filter').selectOption('video');
+    await page.locator('#media-stage-filter').selectOption('2');
+    await page.locator('#mobile-next-day').click();
+    const next = await page.evaluate(() => ({
+      selected: document.querySelector('#media-stage-filter').value,
+      type: document.querySelector('#media-type-filter').value,
+      stage: !document.querySelector('[data-media-stage][data-day-index="3"]').hidden,
+    }));
+    await page.locator('#mobile-previous-day').click();
+    const previous = await page.evaluate(() => ({
+      selected: document.querySelector('#media-stage-filter').value,
+      stage: !document.querySelector('[data-media-stage][data-day-index="2"]').hidden,
+      type: document.querySelector('#media-type-filter').value,
+    }));
+    await page.locator('#media-stage-filter').selectOption('0');
+    const firstDisabled = await page.locator('#mobile-previous-day').isDisabled();
+    const lastIndex = await page.locator('#media-stage-filter option').count() - 2;
+    await page.locator('#media-stage-filter').selectOption(String(lastIndex));
+    const lastDisabled = await page.locator('#mobile-next-day').isDisabled();
+    record('Galerie: Pfeile synchronisieren Etappe und Filter mit sicheren Grenzen',
+      next.selected === '3' && next.stage && next.type === 'video'
+        && previous.selected === '2' && previous.stage && previous.type === 'video'
+        && firstDisabled && lastDisabled,
+      `vor=${next.selected}; zurück=${previous.selected}; Filter=${previous.type}; Grenzen=${firstDisabled}/${lastDisabled}`);
+  }
+  await page.locator('#media-type-filter').selectOption('all');
+  await page.locator('#media-stage-filter').selectOption('0');
+  await page.locator('[data-media-stage][data-day-index="0"] .media-stage-jump').click();
+  await page.click('.site-nav a[href="#media"]');
+  await page.locator('#media-stage-filter').selectOption('all');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 async function checkViewport(browser, origin, viewport, results, screenshots) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
@@ -1067,18 +1124,36 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
     await page.waitForTimeout(60);
   }
 
-  // Daten-Hinweis ist ausschließlich für Mobilgeräte (< 768 px); Desktop und Tablet unterdrücken ihn.
-  const dataNoticeVisible = await page.evaluate(async () => {
+  const sendDataUpdate = async (tag) => page.evaluate(async (value) => {
     navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {
-      data: { type: 'TOUR_DATA_UPDATED', url: 'https://example.test/roadbook-data.json', changedStages: [{ tag: 3, title: 'Prüfstand' }] },
+      data: { type: 'TOUR_DATA_UPDATED', url: 'https://example.test/roadbook-data.json', changedStages: [{ tag: value, title: 'Prüfstand' }] },
     }));
     await new Promise((resolve) => setTimeout(resolve, 100));
     const notice = document.querySelector('#data-update-notice');
     return !notice.hidden && getComputedStyle(notice).display !== 'none';
-  });
-  record('Update-Hinweis erscheint nur auf Mobilgeräten (< 768 px)', dataNoticeVisible === (viewport.width < 768),
-    `Daten-Hinweis sichtbar=${dataNoticeVisible}; erwartet=${viewport.width < 768}`);
-  if (dataNoticeVisible) await page.locator('#data-update-close').click();
+  }, tag);
+  const defaultNotice = await sendDataUpdate(3);
+  await page.locator('#settings-toggle').click();
+  const toggle = page.locator('#startup-update-notice');
+  const defaultOff = !(await toggle.isChecked());
+  await toggle.check();
+  const storedOn = await page.evaluate(() => localStorage.getItem('balkan-ride-show-startup-update-notice') === 'true');
+  const switchSize = await toggle.boundingBox();
+  const switchClip = await page.evaluate(collectTextClipping, '.update-notice-settings');
+  await setFontStep(page, 5);
+  const switchClipLarge = await page.evaluate(collectTextClipping, '.update-notice-settings');
+  const switchOverflow = await page.evaluate(collectRightOverflow);
+  await setFontStep(page, 2);
+  await page.locator('.settings-close').click();
+  const enabledNotice = await sendDataUpdate(4);
+  record('Update-Hinweise: Standard aus, Schalter aktiviert Datenhinweis',
+    !defaultNotice && defaultOff && storedOn && enabledNotice && switchSize.width >= 44 && switchSize.height >= 44
+      && switchClip.total === 0 && switchClipLarge.total === 0 && switchOverflow.total === 0,
+    `Standard unsichtbar=${!defaultNotice}; Schalter aus=${defaultOff}; gespeichert=${storedOn}; Hinweis sichtbar=${enabledNotice}; Schalter=${switchSize.width}×${switchSize.height}px; Textfehler=${switchClip.total}/${switchClipLarge.total}; Überlauf=${switchOverflow.total}`);
+  if (enabledNotice) await page.locator('#data-update-close').click();
+  await page.locator('#settings-toggle').click();
+  await toggle.uncheck();
+  await page.locator('.settings-close').click();
 
   if (viewport.slug === 'desktop') {
     const icons = await page.evaluate(async () => {
@@ -1212,6 +1287,7 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
         slider.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.waitForFunction(() => document.documentElement.dataset.fontSize === '2');
+      await checkGalleryNavigation(page, record, viewport);
     }
   }
 
@@ -1397,7 +1473,7 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
         <p>Aktualisierung der Tourdaten, Hinweise und Offline-Funktionen.</p></li>
     `).join('');
     document.querySelector('#program-update-title').textContent = 'Neue Programmversion v2.150';
-    dialog.dataset.updateId = 'visual-check';
+    dialog.dataset.updateVersion = 'v999.150';
     dialog.showModal();
     const rect = dialog.getBoundingClientRect();
     const scroll = dialog.querySelector('.program-update-scroll');
@@ -1421,11 +1497,11 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
   await page.locator('#program-update-later').click();
   const laterResult = await page.evaluate(() => ({
     closed: !document.querySelector('#program-update-dialog').open,
-    dismissedThisSession: sessionStorage.getItem('balkan-ride-dismissed-update') === 'visual-check',
+    dismissedPersistently: localStorage.getItem('balkan-ride-dismissed-update') === 'v999.150',
   }));
-  record('Update-Dialog: „Später“ schließt den Hinweis für diese Sitzung',
-    laterResult.closed && laterResult.dismissedThisSession,
-    `geschlossen=${laterResult.closed}; in dieser Sitzung zurückgestellt=${laterResult.dismissedThisSession}`);
+  record('Update-Dialog: „Später“ speichert die Zielversion dauerhaft',
+    laterResult.closed && laterResult.dismissedPersistently,
+    `geschlossen=${laterResult.closed}; dauerhaft zurückgestellt=${laterResult.dismissedPersistently}`);
   const dataNoticeMetrics = await page.evaluate(() => {
     const notice = document.querySelector('#data-update-notice');
     const list = document.querySelector('#data-update-list');

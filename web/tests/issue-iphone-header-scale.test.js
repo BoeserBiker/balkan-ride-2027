@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { parseCss } from './helpers/dom.js';
-import { MOBILE_UPDATE_QUERY, mobileUpdatesEnabled } from '../src/update-policy.js';
+import { startupUpdateNoticesEnabled, STARTUP_UPDATE_NOTICE_KEY } from '../src/update-policy.js';
 
 const [mainSource, styleSource] = await Promise.all([
   readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
@@ -60,17 +60,9 @@ test('mobile header keeps BALKAN RIDE on one line and moves the navigation below
   assert.ok(widths[0] >= 390, 'iPhone 12 (390 px) stapelt schon in der Standardstufe');
 });
 
-test('update dialog and data notice appear only below 768 px', () => {
-  const windowWith = (matches) => ({
-    matchMedia(query) {
-      assert.equal(query, MOBILE_UPDATE_QUERY);
-      return { matches };
-    },
-  });
-  assert.equal(MOBILE_UPDATE_QUERY, '(max-width: 767px)');
-  assert.equal(mobileUpdatesEnabled(windowWith(true)), true);
-  assert.equal(mobileUpdatesEnabled(windowWith(false)), false, 'Desktop/Tablet >= 768 px');
-  assert.equal(mobileUpdatesEnabled({}), false);
-  assert.match(mainSource, /function showUpdate\(data\) \{\s*if \(!mobileUpdatesEnabled\(\)\) return;/);
-  assert.match(mainSource, /function addChangedData\(url\) \{\s*if \(!mobileUpdatesEnabled\(\)\) return;/);
+test('update notices have no viewport-specific restriction', () => {
+  assert.doesNotMatch(mainSource, /mobileUpdatesEnabled|MOBILE_UPDATE_QUERY/);
+  const storage = { getItem: (key) => key === STARTUP_UPDATE_NOTICE_KEY ? 'true' : null };
+  assert.equal(startupUpdateNoticesEnabled(storage), true);
+  assert.equal(startupUpdateNoticesEnabled({ getItem: () => null }), false);
 });

@@ -1,13 +1,13 @@
 ## Arbeitsstand – Balkan-Ride 2027
 
-**Stand:** 2026-11-28
+**Stand:** 2026-11-29
 
 **Workspace:** `Balkan-Ride-2027`  
 **Leitdokument:** [.github/Dokumentationskonzept.md](../.github/Dokumentationskonzept.md)
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-28): App-Version `v2.156`, Service-Worker-Cache `v169`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.161`, Service-Worker-Cache `v174`
   (synchron laut `web/public/version.json` und `web/public/sw.js`, lokale
   Änderungen noch nicht committet). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -21,7 +21,7 @@
   sind nicht im Code festgelegt; die Teilnahmegrenze aus F03 steht als Datum in
   `content/tour.md`. Der
   zuletzt ausgeführte Playwright-Closed-Loop prüfte fünf Viewports
-  (375, 412, 767, 768 und 1280 px): 319/319 PASS am 2026-11-28,
+  (375, 412, 767, 768 und 1280 px): 333/333 PASS am 2026-11-29,
   Screenshots und Messwerte in
   `web/.visual-report/REPORT.md`. Der Schalter „Slideshow auf der Startseite“
   ist standardmäßig an und speichert den Zustand lokal; ausgeschaltet werden
@@ -34,7 +34,7 @@
   betrug bei allen vier Viewports 0,0 px. In Schriftstufe 5/5 lagen beide
   Versionskarten unter dem Aktualisierungsbutton; App- und Cache-Historie
   ließen sich ohne horizontalen oder vertikalen Inhaltsüberlauf exklusiv öffnen.
-  Am 2026-11-28: 69/69 Node-Tests, Produktionsbuild und 319/319
+  Am 2026-11-29: 79/79 Node-Tests, Produktionsbuild und 333/333
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -182,6 +182,62 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Automatische Update-Hinweise optional (lokal)
+
+- Neuer Einstellungsschalter für automatische Programm- und Datenhinweise auf
+  allen Geräten: standardmäßig aus, dauerhaft im lokalen Browserspeicher
+  gespeichert. Er steuert automatische Hinweise auch bei späteren Prüfungen
+  während der laufenden App; manuelle Aktualisierung und Versionshistorien
+  bleiben unabhängig nutzbar.
+- Quellen: `web/src/main.js`, `web/src/update-policy.js`, `web/src/style.css`,
+  `web/tests/issue-offline-update.test.js` und `web/scripts/visual-check.mjs`.
+  Version `v2.161`, Cache `v174`: 79/79 Node-Tests, Produktionsbuild und
+  333/333 Visual-Prüfungen lokal bestanden. Keine Prüfung auf echten Geräten;
+  kein Commit oder Push.
+
+### 2026-11-29 – Untere Tourübersicht um 50 % verkleinert (lokal)
+
+- Die Überschriften, Listenpunkte, Selbstcheck-Beschriftungen und Hinweise in
+  „Mitfahren“ sowie die Überschrift und Liste unter „Stand der Planung“ nutzen
+  nun lokale Faktoren `*.5` vor der bestehenden Schriftstufenskalierung.
+  Damit werden alle Texte in den 5 Stufen proportional um 50 % kleiner, ohne
+  Header, Highlights, KPI-Karten oder Länderliste zu verändern.
+- Zusatzcheck für iPhone ≤390 px: Kartenrahmen und Leaflet-Attribution liegen
+  in allen Viewports unter der Navigation; gemessen bei 375 px:
+  Navigation unten 71 px, Karte oben 156 px, Attribution oben 391 px.
+- Quellen: `web/src/style.css`, `web/tests/issue-tour-landing.test.js`,
+  `web/scripts/visual-check.mjs`. Version `v2.160`, Cache `v173`;
+  78/78 Node-Tests, Produktionsbuild und 333/333 Visual-Prüfungen lokal
+  bestanden. Keine Prüfung auf echten iPhones; kein Commit oder Push.
+
+### 2026-11-29 – Galerie-Navigation repariert (lokal)
+
+- „Etappe ansehen“ öffnet die Roadbook-Ansicht und wählt die Etappe des
+  angeklickten Galerieabschnitts. Die Ansicht beginnt oben.
+- Die mobile Pfeilleiste blättert in der Galerie durch die Etappen und
+  aktualisiert das Dropdown; der Medientyp bleibt erhalten, auch bei leeren
+  Ergebnissen. Erste und letzte Etappe begrenzen die Pfeile. Bei „Alle Etappen“
+  dient der zuletzt im Roadbook gewählte Tag als Ausgangspunkt.
+- Quellen: `web/src/main.js`, `web/tests/issue-gallery-navigation.test.js`,
+  `web/scripts/visual-check.mjs`. Version `v2.159`, Cache `v172`;
+  77/77 Node-Tests, Produktionsbuild und 328/328 Visual-Prüfungen lokal
+  bestanden. Keine Prüfung auf realen Geräten; kein Commit oder Push.
+
+### 2026-11-28 – Update-Hinweise für alle Geräte (lokal)
+
+- Programm- und Daten-Update-Hinweise erscheinen wieder unabhängig von der
+  Viewportbreite. „Später“ speichert die Zielversion dauerhaft im lokalen
+  Browserspeicher; erst eine höhere Programmversion zeigt den Dialog erneut.
+- „Jetzt aktualisieren“ merkt die Zielversion und lädt auch ohne wartenden
+  Service Worker neu. Offline erscheint vor dem Neuladen ein Hinweis; ein
+  wartender Worker erhält `SKIP_WAITING`, mit maximal 600 ms Wartezeit auf
+  `controllerchange`. Die Suche nach einer noch nicht übergebenen Registrierung
+  ist ebenfalls zeitlich begrenzt.
+- Quellen: `web/src/main.js`, `web/src/update-policy.js`,
+  `web/tests/issue-offline-update.test.js` und `web/scripts/visual-check.mjs`.
+  Version `v2.158`, Cache `v171`. Lokal 75/75 Node-Tests, Produktionsbuild
+  und 319/319 Visual-Prüfungen bestanden; kein Test auf echten Geräten.
 
 ### 2026-11-28 – KPI-Überlauf in Stufe 5 und Startseiten-Footer (lokal)
 

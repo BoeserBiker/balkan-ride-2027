@@ -18,8 +18,8 @@ import {
 import {
   directionsUrl, escapeDisplayText, getNavigationApp, setNavigationApp,
 } from './html.js';
-import { MOBILE_UPDATE_QUERY, mobileUpdatesEnabled } from './update-policy.js';
 import { bindIosDownloads } from './gpx-download.js';
+import { activateUpdate, bindStartupUpdateNotice, isUpdateDismissed, startupUpdateNoticesEnabled } from './update-policy.js';
 
 const APP_VERSION = __APP_VERSION__;
 const app = document.querySelector('#app');
@@ -113,6 +113,15 @@ function initializeSettings() {
   const slideshowInputs = [...dialog.querySelectorAll('[data-slideshow-setting]')];
   const slideshowToggle = dialog.querySelector('#slideshow-enabled');
   const slideshowToggleState = dialog.querySelector('#slideshow-enabled-state');
+  const updateNoticeStorage = {
+    getItem: (key) => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+  };
+  bindStartupUpdateNotice(
+    dialog.querySelector('#startup-update-notice'),
+    dialog.querySelector('#startup-update-notice-state'),
+    updateNoticeStorage,
+  );
   let onThemeChange = () => {};
   let onSlideshowChange = () => {};
 
@@ -436,6 +445,15 @@ function renderShell() {
             <input type="number" inputmode="numeric" min="${min}" max="${max}" step="1" data-slideshow-setting="${name}">
           </label>`).join('')}
       </fieldset>
+      <fieldset class="settings-group update-notice-settings">
+        <legend>Update-Hinweise</legend>
+        <label class="slideshow-toggle">
+          <span>Update-Hinweis beim App-Start anzeigen</span>
+          <span id="startup-update-notice-state" aria-hidden="true">Aus</span>
+          <input id="startup-update-notice" type="checkbox" role="switch" aria-describedby="startup-update-notice-description">
+        </label>
+        <p id="startup-update-notice-description" class="update-notice-description">Zeigt bei neuen Programmversionen oder Tour-Daten automatisch einen Hinweis auf Mobilgeräten und Desktop.</p>
+      </fieldset>
       <p id="settings-status" class="settings-status" role="status" aria-live="polite"></p>
       <button id="refresh-app" class="button button-primary settings-refresh" type="button">App &amp; Offline-Cache aktualisieren</button>
       <section class="version-current-grid" aria-label="Aktueller Versionsstand">
@@ -552,13 +570,15 @@ function initializeUpdateChecks() {
   const changedData = new Set();
   let registration = null;
   let latestVersionData = null;
+  const noticesEnabled = () => startupUpdateNoticesEnabled({
+    getItem: (key) => localStorage.getItem(key),
+  });
 
   function showUpdate(data) {
-    if (!mobileUpdatesEnabled()) return;
+    if (!noticesEnabled()) return;
     const hasProgramUpdate = data.version !== APP_VERSION;
-    const updateId = `${data.version}:${data.serviceWorkerCache ?? ''}`;
     try {
-      if (sessionStorage.getItem(dismissedKey) === updateId) return;
+      if (isUpdateDismissed(data.version, localStorage.getItem(dismissedKey))) return;
     } catch (error) {
       console.error('Der zurückgestellte Update-Hinweis konnte nicht gelesen werden.', error);
     }
@@ -569,7 +589,7 @@ function initializeUpdateChecks() {
     const pendingHistory = hasProgramUpdate
       ? (currentHistoryIndex >= 0 ? history.slice(0, currentHistoryIndex) : history)
       : history.slice(0, 1);
-    updateDialog.dataset.updateId = updateId;
+    updateDialog.dataset.updateVersion = data.version;
     updateTitle.textContent = hasProgramUpdate
       ? `Neue Programmversion ${data.version}`
       : `Service-Worker-Update für ${data.version}`;
@@ -584,7 +604,7 @@ function initializeUpdateChecks() {
   }
 
   function addChangedData(url) {
-    if (!mobileUpdatesEnabled()) return;
+    if (!noticesEnabled()) return;
     const labels = new Set();
     (url.changedStages ?? []).forEach(({ tag, title }) => {
       labels.add(`Etappe ${String(tag).padStart(2, '0')}${title ? ` · ${title}` : ''}`);
@@ -630,30 +650,11 @@ function initializeUpdateChecks() {
     }
   }
 
-  async function waitForInstalledWorker(targetRegistration) {
-    if (targetRegistration.waiting) return targetRegistration.waiting;
-    const worker = targetRegistration.installing;
-    if (!worker) return null;
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Zeitüberschreitung beim Laden des Updates.')), 20000);
-      worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed') {
-          clearTimeout(timeout);
-          resolve(targetRegistration.waiting ?? worker);
-        } else if (worker.state === 'redundant') {
-          clearTimeout(timeout);
-          reject(new Error('Der neue Service Worker konnte nicht installiert werden.'));
-        }
-      });
-    });
-  }
-
   function rememberDismissal() {
-    const updateId = updateDialog.dataset.updateId
-      ?? (latestVersionData && `${latestVersionData.version}:${latestVersionData.serviceWorkerCache ?? ''}`);
-    if (!updateId) return;
+    const version = updateDialog.dataset.updateVersion ?? latestVersionData?.version;
+    if (!version) return;
     try {
-      sessionStorage.setItem(dismissedKey, updateId);
+      localStorage.setItem(dismissedKey, version);
     } catch (error) {
       console.error('Der Update-Hinweis konnte nicht zurückgestellt werden.', error);
     }
@@ -666,31 +667,16 @@ function initializeUpdateChecks() {
   updateNow.addEventListener('click', async () => {
     updateNow.disabled = true;
     updateStatus.textContent = 'Das Update wird vorbereitet …';
-    try {
-      const appScope = new URL(import.meta.env.BASE_URL, location.origin).pathname;
-      registration ??= await navigator.serviceWorker?.getRegistration(appScope);
-      if (!registration || !navigator.serviceWorker) {
-        throw new Error('Für das Update ist kein Service Worker verfügbar.');
-      }
-      if (!registration.waiting) await registration.update();
-      const waitingWorker = await waitForInstalledWorker(registration);
-      if (!waitingWorker) throw new Error('Der neue Service Worker wurde nicht gefunden.');
-      updateStatus.textContent = 'Update wird aktiviert …';
-      const controllerChanged = new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error('Der Browser hat das Update nicht aktiviert.')), 20000);
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-          clearTimeout(timeout);
-          resolve();
-        }, { once: true });
-      });
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      await controllerChanged;
-      location.reload();
-    } catch (error) {
-      console.error('Die neue Programmversion konnte nicht aktiviert werden.', error);
-      updateStatus.textContent = 'Aktualisierung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.';
-      updateNow.disabled = false;
-    }
+    await activateUpdate({
+      version: updateDialog.dataset.updateVersion,
+      storage: { setItem: (key, value) => localStorage.setItem(key, value) },
+      registration,
+      serviceWorker: navigator.serviceWorker,
+      scope: import.meta.env.BASE_URL,
+      online: navigator.onLine !== false,
+      notifyOffline: () => window.alert('Du bist offline. Neue Inhalte können erst mit Internetverbindung geladen werden.'),
+      reload: () => window.location.reload(),
+    });
   });
   dataClose.addEventListener('click', () => { dataNotice.hidden = true; });
   updateDialog.addEventListener('close', rememberDismissal);
@@ -699,9 +685,6 @@ function initializeUpdateChecks() {
   });
   dataUpdateHandler = addChangedData;
   pendingDataUpdates.splice(0).forEach(addChangedData);
-  listenMediaQuery(window.matchMedia(MOBILE_UPDATE_QUERY), (event) => {
-    if (event.matches) checkForUpdate();
-  });
   window.addEventListener('online', checkForUpdate);
   window.addEventListener('focus', checkForUpdate);
   document.addEventListener('visibilitychange', () => {
@@ -747,6 +730,7 @@ function renderApp() {
   bindHeaderHeight(document.querySelector('.site-header'));
   let onRoadbookShown = () => {};
   let onStartShown = () => {};
+  let onDayNavigationSync = () => {};
   let activeView = 'start';
   const tourScrollPosition = createTourScrollMemory();
   history.scrollRestoration = 'manual';
@@ -755,6 +739,7 @@ function renderApp() {
   // Die Tagesleiste (←/→) gehört zum Roadbook und stört auf der Tourübersicht.
   const syncMobileDayNavigation = () => {
     mobileDayNavigation.hidden = !mobileViewport.matches || activeView === 'start';
+    onDayNavigationSync();
   };
   const slideshow = startSection.querySelector('.tour-slideshow');
   const slideshowSummary = startSection.querySelector('.tour-mobile-summary');
@@ -883,6 +868,14 @@ function renderApp() {
   let lightboxItems = [];
   let lightboxIndex = -1;
   let touchStart = null;
+  onDayNavigationSync = () => {
+    if (activeView === 'media') {
+      filterMediaGallery();
+    } else {
+      mobilePreviousDay.disabled = activeIndex === 0;
+      mobileNextDay.disabled = activeIndex === roadbookDays.length - 1;
+    }
+  };
 
   function showLightboxItem(index) {
     if (index < 0 || index >= lightboxItems.length) {
@@ -1049,8 +1042,21 @@ function renderApp() {
   nextDayButton.addEventListener('click', () => {
     selectDay(activeIndex + 1, { centerScrollBehavior: 'smooth' });
   });
-  mobilePreviousDay.addEventListener('click', () => selectDay(activeIndex - 1));
-  mobileNextDay.addEventListener('click', () => selectDay(activeIndex + 1));
+  function changeMobileDay(offset) {
+    if (activeView !== 'media') {
+      selectDay(activeIndex + offset);
+      return;
+    }
+    const filter = document.querySelector('#media-stage-filter');
+    const current = filter.value === 'all' ? activeIndex : Number(filter.value);
+    const next = current + offset;
+    if (next < 0 || next >= roadbookDays.length) return;
+    filter.value = String(next);
+    filterMediaGallery();
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }
+  mobilePreviousDay.addEventListener('click', () => changeMobileDay(-1));
+  mobileNextDay.addEventListener('click', () => changeMobileDay(1));
   dayList.addEventListener('wheel', (event) => {
     if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
       return;
@@ -1127,6 +1133,11 @@ function renderApp() {
       }
     });
     noResults.hidden = visibleStages > 0;
+    if (activeView === 'media') {
+      const current = selectedStage === 'all' ? activeIndex : Number(selectedStage);
+      mobilePreviousDay.disabled = current === 0;
+      mobileNextDay.disabled = current === roadbookDays.length - 1;
+    }
   }
 
   document.querySelector('#media-type-filter').addEventListener('change', filterMediaGallery);
@@ -1134,8 +1145,8 @@ function renderApp() {
   mediaGallery.addEventListener('click', (event) => {
     const dayButton = event.target.closest('[data-select-day-index]');
     if (dayButton) {
+      goToView('roadbook');
       selectDay(Number(dayButton.dataset.selectDayIndex));
-      document.querySelector('#roadbook').scrollIntoView({ behavior: scrollBehavior() });
       return;
     }
     const mediaButton = event.target.closest('[data-lightbox-src]');
@@ -1225,6 +1236,7 @@ function renderApp() {
   });
   map.setTrackLoadHandler(updateElevationProfile);
   selectDay(0, { moveMap: false, centerDay: false });
+  if (activeView === 'media') filterMediaGallery();
 }
 
 async function startApp() {

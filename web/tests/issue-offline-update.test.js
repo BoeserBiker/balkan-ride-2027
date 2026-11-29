@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import { extractTemplate, parseCss, parseHtml, normalizeText } from './helpers/dom.js';
+import { activateUpdate, bindStartupUpdateNotice, isUpdateDismissed, startupUpdateNoticesEnabled, STARTUP_UPDATE_NOTICE_KEY } from '../src/update-policy.js';
 
 const [mainSource, styleSource, workerSource] = await Promise.all([
   readFile(new URL('../src/main.js', import.meta.url), 'utf8'),
@@ -32,9 +33,214 @@ test('data and program updates have separate, accessible notices with a scrollab
   assert.match(mainSource, /addEventListener\('online', checkForUpdate/);
   assert.match(mainSource, /addEventListener\('visibilitychange'/);
   assert.match(mainSource, /registration\.update\(\)/);
-  assert.match(mainSource, /type: 'SKIP_WAITING'/);
   assert.match(mainSource, /Tour-Übersicht und Tour-Karte/);
   assert.match(mainSource, /Etappendaten und Tourtexte/);
+});
+
+test('dismissed versions stay dismissed and only a higher version is shown', () => {
+  assert.equal(isUpdateDismissed('v2.157', 'v2.157'), true);
+  assert.equal(isUpdateDismissed('v2.99', 'v2.157'), true);
+  assert.equal(isUpdateDismissed('v2.158', 'v2.157'), false);
+  assert.equal(isUpdateDismissed('v3.0', 'v2.157'), false);
+  assert.equal(isUpdateDismissed('v2.157', null), false);
+});
+
+test('startup notice switch defaults to off and persists both choices', () => {
+  const saved = new Map();
+  const storage = {
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => saved.set(key, value),
+  };
+  const input = {
+    checked: true,
+    addEventListener(type, handler) { assert.equal(type, 'change'); this.change = handler; },
+  };
+  const state = {};
+  const markup = shell.querySelector('#startup-update-notice');
+  assert.equal(markup.getAttribute('type'), 'checkbox');
+  assert.equal(markup.hasAttribute('checked'), false);
+  assert.equal(markup.getAttribute('aria-describedby'), 'startup-update-notice-description');
+  assert.match(normalizeText(markup.closest('label')), /Update-Hinweis beim App-Start anzeigen/);
+  bindStartupUpdateNotice(input, state, storage);
+  assert.equal(input.checked, false);
+  assert.equal(state.textContent, 'Aus');
+  input.checked = true;
+  input.change();
+  assert.equal(saved.get(STARTUP_UPDATE_NOTICE_KEY), 'true');
+  assert.equal(state.textContent, 'An');
+  const restarted = { addEventListener() {} };
+  bindStartupUpdateNotice(restarted, {}, storage);
+  assert.equal(restarted.checked, true);
+  input.checked = false;
+  input.change();
+  assert.equal(saved.get(STARTUP_UPDATE_NOTICE_KEY), 'false');
+});
+
+test('real update checks show both notices at every width and remember later across restarts', async () => {
+  const source = mainSource.slice(mainSource.indexOf('function initializeUpdateChecks()'), mainSource.indexOf('\nfunction renderApp()'))
+    .replaceAll('import.meta.env.BASE_URL', "'/'");
+  for (const width of [390, 768, 1280]) {
+    const saved = new Map();
+    const storage = {
+      getItem: (key) => saved.get(key) ?? null,
+      setItem: (key, value) => saved.set(key, value),
+    };
+    let version = 'v2.158';
+    const start = () => {
+      const elements = new Map();
+      const element = () => ({
+        dataset: {}, hidden: true, open: false, listeners: {}, children: [],
+        addEventListener(type, handler) { this.listeners[type] = handler; },
+        showModal() { this.open = true; },
+        close() { this.open = false; this.listeners.close?.(); },
+        append(child) { this.children.push(child); },
+      });
+      const document = {
+        visibilityState: 'visible',
+        querySelector(selector) {
+          if (!elements.has(selector)) elements.set(selector, element());
+          return elements.get(selector);
+        },
+        createElement: element,
+        addEventListener() {},
+      };
+      const window = {
+        innerWidth: width,
+        listeners: {},
+        location: { reload() { window.reloadCount += 1; } },
+        reloadCount: 0,
+        alert() { assert.fail('Unexpected offline notice'); },
+        addEventListener(type, handler) { this.listeners[type] = handler; },
+      };
+      const context = {
+        document, window, navigator: { onLine: true }, localStorage: storage, console,
+        APP_VERSION: 'v2.157', dataUpdateHandler: null, pendingDataUpdates: [],
+        escapeDisplayText: (text) => text, readableDataName: () => 'Tour-Daten',
+        isUpdateDismissed, activateUpdate, startupUpdateNoticesEnabled,
+        fetch: async () => ({
+          ok: true, headers: new Headers(),
+          json: async () => ({
+            version, serviceWorkerCache: 'v171', serviceWorkerHistory: [],
+            history: [{ version, date: '2026-11-28', message: 'Test' }],
+          }),
+        }),
+      };
+      runInNewContext(`${source}\ninitializeUpdateChecks();`, context);
+      return { context, elements, window };
+    };
+    const flush = () => new Promise((resolve) => setImmediate(resolve));
+    const disabled = start();
+    await flush();
+    assert.equal(disabled.elements.get('#program-update-dialog').open, false, `${width}px: default update hidden`);
+    disabled.context.dataUpdateHandler({ url: 'https://example.test/tour.json' });
+    assert.equal(disabled.elements.get('#data-update-notice').hidden, true, `${width}px: default data notice hidden`);
+    const toggle = { addEventListener(type, handler) { this.change = handler; } };
+    bindStartupUpdateNotice(toggle, {}, storage);
+    toggle.checked = true;
+    toggle.change();
+    const first = start();
+    await flush();
+    const dialog = first.elements.get('#program-update-dialog');
+    assert.equal(dialog.open, true, `${width}px: program update visible`);
+    first.context.dataUpdateHandler({ url: 'https://example.test/tour.json' });
+    assert.equal(first.elements.get('#data-update-notice').hidden, false, `${width}px: data notice visible`);
+    first.elements.get('#program-update-later').listeners.click();
+    assert.equal(dialog.open, false);
+    assert.equal(storage.getItem('balkan-ride-dismissed-update'), 'v2.158');
+
+    const restarted = start();
+    await flush();
+    assert.equal(restarted.elements.get('#program-update-dialog').open, false, `${width}px: dismissed after restart`);
+    version = 'v2.159';
+    await restarted.window.listeners.online();
+    assert.equal(restarted.elements.get('#program-update-dialog').open, true, `${width}px: higher version visible`);
+    await restarted.elements.get('#program-update-now').listeners.click();
+    assert.equal(storage.getItem('balkan-ride-known-update'), 'v2.159');
+    assert.equal(restarted.window.reloadCount, 1, `${width}px: reload without waiting worker`);
+    assert.doesNotMatch(restarted.elements.get('#program-update-status').textContent, /fehlgeschlagen/i);
+    toggle.checked = false;
+    toggle.change();
+    version = 'v2.160';
+    const switchedOff = start();
+    await flush();
+    assert.equal(switchedOff.elements.get('#program-update-dialog').open, false, `${width}px: disabled after restart`);
+  }
+});
+
+test('updating without a waiting worker saves the target and reloads without error', async () => {
+  const saved = new Map();
+  let reloaded = 0;
+  await activateUpdate({
+    version: 'v2.158',
+    storage: { setItem: (key, value) => saved.set(key, value) },
+    registration: { waiting: null },
+    online: true,
+    notifyOffline: () => assert.fail('Unexpected offline notice'),
+    reload: () => { reloaded += 1; },
+  });
+  assert.equal(saved.get('balkan-ride-known-update'), 'v2.158');
+  assert.equal(reloaded, 1);
+});
+
+test('offline update warns before reloading without activating a waiting worker', async () => {
+  const events = [];
+  await activateUpdate({
+    version: 'v2.158',
+    storage: { setItem: () => events.push('saved') },
+    registration: { waiting: { postMessage: () => assert.fail('Worker activated offline') } },
+    online: false,
+    notifyOffline: () => events.push('offline'),
+    reload: () => events.push('reload'),
+  });
+  assert.deepEqual(events, ['saved', 'offline', 'reload']);
+});
+
+test('waiting worker activates on controller change or falls back to reload after 600 ms', async () => {
+  for (const change of [true, false]) {
+    const workerEvents = new EventTarget();
+    const messages = [];
+    let reloaded = false;
+    const started = Date.now();
+    await activateUpdate({
+      version: 'v2.158',
+      storage: { setItem() {} },
+      registration: { waiting: { postMessage(message) {
+        messages.push(message);
+        if (change) workerEvents.dispatchEvent(new Event('controllerchange'));
+      } } },
+      serviceWorker: workerEvents,
+      online: true,
+      notifyOffline: () => assert.fail('Unexpected offline notice'),
+      reload: () => { reloaded = true; },
+    });
+    assert.deepEqual(messages, [{ type: 'SKIP_WAITING' }]);
+    assert.equal(reloaded, true);
+    if (!change) assert.ok(Date.now() - started >= 550, 'timeout is approximately 600 ms');
+  }
+});
+
+test('a waiting worker is found even if registration has not yet reached the update dialog', async () => {
+  const serviceWorker = new EventTarget();
+  const messages = [];
+  serviceWorker.getRegistration = async (scope) => {
+    assert.equal(scope, '/balkan-ride-2027/');
+    return { waiting: { postMessage(message) {
+      messages.push(message);
+      serviceWorker.dispatchEvent(new Event('controllerchange'));
+    } } };
+  };
+  let reloaded = false;
+  await activateUpdate({
+    version: 'v2.158',
+    storage: { setItem() {} },
+    serviceWorker,
+    scope: '/balkan-ride-2027/',
+    online: true,
+    notifyOffline: () => assert.fail('Unexpected offline notice'),
+    reload: () => { reloaded = true; },
+  });
+  assert.deepEqual(messages, [{ type: 'SKIP_WAITING' }]);
+  assert.equal(reloaded, true);
 });
 
 test('five font-size steps are scaled by exactly 1.5', () => {
