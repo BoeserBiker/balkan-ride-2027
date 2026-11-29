@@ -1,7 +1,12 @@
 {
-  "version": "v2.166",
-  "serviceWorkerCache": "v179",
+  "version": "v2.167",
+  "serviceWorkerCache": "v180",
   "serviceWorkerHistory": [
+    {
+      "version": "v180",
+      "date": "2026-11-29",
+      "message": "Logistik uebersichtlich mit Themenkarten, Fortschritt und lesbaren Checklisten"
+    },
     {
       "version": "v179",
       "date": "2026-11-29",
@@ -449,6 +454,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.167",
+      "date": "2026-11-29",
+      "message": "Logistik uebersichtlich mit Themenkarten, Fortschritt und lesbaren Checklisten"
+    },
     {
       "version": "v2.166",
       "date": "2026-11-29",

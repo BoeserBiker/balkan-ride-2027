@@ -1282,6 +1282,57 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
         largestCollisions.total === 0 ? 'keine Überschneidungen' : `${largestCollisions.total} Treffer: ${largestCollisions.collisions.join('; ')}`);
       await setFontStep(page, 2);
     }
+    if (view.id === 'logistics') {
+      const measurements = [];
+      for (const step of [1, 2, 3, 4, 5]) {
+        await setFontStep(page, step);
+        const layout = await page.evaluate(() => {
+          const cards = [...document.querySelectorAll('.logistics-card')];
+          const checks = [...document.querySelectorAll('.logistics-check-item input')];
+          const titles = [...document.querySelectorAll('.logistics-item-content > strong')];
+          const broken = [];
+          for (const title of titles) {
+            const node = title.firstChild;
+            if (!node || node.nodeType !== Node.TEXT_NODE) continue;
+            for (const match of node.textContent.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(node, match.index);
+              range.setEnd(node, match.index + match[0].length);
+              if (range.getClientRects().length > 1) broken.push(match[0]);
+            }
+          }
+          return {
+            cards: cards.length, checks: checks.length, broken,
+            columns: getComputedStyle(document.querySelector('.checklist-grid')).gridTemplateColumns.split(' ').length,
+            targets: checks.every((input) => { const r = input.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }),
+            stacked: titles.every((title) => getComputedStyle(title).display === 'block'),
+          };
+        });
+        const clipping = await page.evaluate(collectTextClipping, '#logistics');
+        const overflow = await page.evaluate(collectRightOverflow);
+        const collisions = await page.evaluate(collectTextCollisions, '#logistics');
+        measurements.push({ step, ...layout, clipping: clipping.total, overflow: overflow.total, collisions: collisions.total });
+      }
+      await setFontStep(page, 2);
+      record('Logistik: Karten, Titel, Touchflächen und Überlauf in fünf Schriftstufen',
+        measurements.every((m) => m.cards === 6 && m.checks === 17 && m.targets && m.stacked
+          && m.columns === (viewport.width >= 900 ? 2 : 1)
+          && !m.broken.length && !m.clipping && !m.overflow && !m.collisions),
+        measurements.map((m) => `${m.step}/5: Karten=${m.cards}, Spalten=${m.columns}, Touch=${m.targets}, Titel=${m.stacked}, Wortbrüche=${m.broken.join(',') || '0'}, Clip=${m.clipping}, Überlauf=${m.overflow}, Kollision=${m.collisions}`).join(' | '));
+      await page.locator('#logistics-navigation button').nth(1).click();
+      const navigationWorks = await page.evaluate(() => document.activeElement?.id === 'logistics-topic-2');
+      const firstCheck = page.locator('.logistics-check-item input').first();
+      const initiallyChecked = await firstCheck.isChecked();
+      await firstCheck.setChecked(!initiallyChecked);
+      const changedProgress = await page.locator('#logistics-progress').innerText();
+      await page.reload({ waitUntil: 'networkidle' });
+      const restored = await page.locator('.logistics-check-item input').first().isChecked();
+      const restoredProgress = await page.locator('#logistics-progress').innerText();
+      await page.locator('.logistics-check-item input').first().setChecked(initiallyChecked);
+      record('Logistik: Schnellnavigation, Fortschritt und persistente Häkchen',
+        navigationWorks && restored === !initiallyChecked && restoredProgress === changedProgress,
+        `Navigation=${navigationWorks}; nach Neustart=${restored}; Fortschritt=${restoredProgress}`);
+    }
     if (view.id === 'media') {
       const baseline = await page.evaluate(collectMediaTextOverflow);
       record('Galerie: Text bei Standardschriftstufe nicht abgeschnitten',

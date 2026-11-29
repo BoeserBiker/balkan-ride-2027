@@ -419,17 +419,24 @@ h1, h2, h3, p { margin-top: 0; }
 .section-heading .eyebrow { margin-bottom: 12px; color: var(--accent); }
 .section-heading h2 { margin-bottom: 9px; font-size: calc(clamp(25px, 4vw, 39px) * var(--font-scale)); letter-spacing: -.04em; }
 .section-heading > p:last-child { color: var(--muted); font-size: calc(13px * var(--font-scale)); }
-.checklist-grid { max-width: 860px; margin: 0 auto; }
-.checklist-grid h2 { margin: 18px 0 0; padding: 17px 18px 4px; border: 1px solid var(--line); border-bottom: 0; background: var(--panel); font-size: calc(14px * var(--font-scale)); }
-.checklist-grid h2:not(:first-child) { margin-top: 8px; }
-.checklist-grid ul { margin: 0; padding: 0 18px 13px; border: 1px solid var(--line); border-top: 0; background: var(--panel); list-style: none; }
-.checklist-grid li { display: flex; align-items: flex-start; gap: 10px; overflow-wrap: anywhere; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.055); color: #c3cbc4; font-size: calc(11px * var(--font-scale)); line-height: 1.55; }
-.checklist-grid li:not(:has(input)) { display: block; }
-.checklist-grid li input { flex: 0 0 auto; width: 15px; height: 15px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
-.checklist-grid li:has(> ul) { display: block; overflow-wrap: anywhere; }
-.checklist-grid li:has(> ul) > input { float: left; margin-right: 10px; }
-.checklist-grid li > ul { margin: 10px 0 0; }
-.checklist-grid li:has(input:checked) { color: var(--quiet); text-decoration: line-through; text-decoration-color: #66716a; }
+.logistics-progress, .logistics-navigation { max-width: 1100px; margin: 0 auto 16px; }
+.logistics-progress { color: var(--text); font-size: calc(14px * var(--font-scale)); font-weight: 700; }
+.logistics-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.logistics-navigation button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font-size: calc(12px * var(--font-scale)); cursor: pointer; }
+.logistics-navigation button:hover, .logistics-navigation button:focus-visible { border-color: var(--accent); outline-color: var(--accent); }
+.checklist-grid { display: grid; max-width: 1100px; gap: 16px; margin: 0 auto; align-items: start; }
+@media (min-width: 900px) { .checklist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.logistics-card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.logistics-card h2 { margin: 0 0 10px; color: var(--text); font-size: calc(16px * var(--font-scale)); line-height: 1.35; overflow-wrap: break-word; scroll-margin-top: 120px; }
+.logistics-card ul { margin: 0; padding: 0; list-style: none; }
+.logistics-card li { min-width: 0; padding: 10px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: calc(13px * var(--font-scale)); line-height: 1.55; overflow-wrap: break-word; }
+.logistics-card li > ul { padding-left: 1rem; }
+.logistics-check-item > label { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 10px; cursor: pointer; }
+.logistics-check-item input { width: 44px; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.logistics-item-content { min-width: 0; padding-top: 4px; }
+.logistics-item-content > strong { display: block; color: var(--text); overflow-wrap: normal; word-break: normal; hyphens: none; }
+.logistics-check-item:has(input:checked) { border-left: 4px solid var(--accent); padding-left: 8px; background: var(--panel-raised); }
+.logistics-check-item:has(input:checked) .logistics-item-content > strong { color: var(--accent); }
 .checklist-note { margin: 18px 0 0; color: var(--quiet); font-size: calc(10px * var(--font-scale)); text-align: center; }
 
 .site-footer { display: flex; justify-content: space-between; gap: 15px; padding: 20px clamp(20px, 4vw, 64px); color: var(--quiet); font-size: calc(8px * var(--font-scale)); font-weight: 700; letter-spacing: .17em; }

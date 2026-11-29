@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { marked } from 'marked';
+import { parseHTML } from 'linkedom';
+import { renderLogisticsChecklist } from '../src/logistics.js';
+
+const markdown = await readFile(new URL('../src/content/logistik.md', import.meta.url), 'utf8');
+
+test('logistics preserves stored checks and updates progress and topic navigation', () => {
+  const { document, Event } = parseHTML('<main><p id="logistics-progress"></p><nav id="logistics-navigation"></nav><div id="logistics-checklist"></div></main>');
+  const saved = new Map([['balkan-ride-2027-logistics', JSON.stringify({ 0: true })]]);
+  const previousStorage = globalThis.localStorage;
+  globalThis.localStorage = { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) };
+  try {
+    const container = document.querySelector('#logistics-checklist');
+    const render = () => renderLogisticsChecklist({ container, markdown, marked, DOMPurify: { sanitize: (value) => value } });
+    render();
+    const cards = container.querySelectorAll('.logistics-card');
+    const checks = container.querySelectorAll('input[type="checkbox"]');
+    assert.equal(cards.length, 6);
+    assert.equal(document.querySelectorAll('#logistics-navigation button').length, cards.length);
+    assert.equal(checks.length, 17);
+    assert.equal(checks[0].checked, true);
+    assert.equal(document.querySelector('#logistics-progress').textContent, '1 von 17 Punkten erledigt');
+    assert.ok(checks[0].closest('label').querySelector('.logistics-item-content > strong'));
+    checks[1].checked = true;
+    checks[1].dispatchEvent(new Event('change'));
+    assert.equal(document.querySelector('#logistics-progress').textContent, '2 von 17 Punkten erledigt');
+    assert.equal(JSON.parse(saved.get('balkan-ride-2027-logistics'))[1], true);
+    render();
+    assert.equal(container.querySelectorAll('input[type="checkbox"]')[1].checked, true);
+    assert.equal(document.querySelector('#logistics-progress').textContent, '2 von 17 Punkten erledigt');
+  } finally {
+    if (previousStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previousStorage;
+  }
+});

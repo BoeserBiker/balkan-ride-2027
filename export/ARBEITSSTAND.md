@@ -7,7 +7,7 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.166`, Service-Worker-Cache `v179`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.167`, Service-Worker-Cache `v180`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
   Rebase auf `origin/main` abgeschlossen). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -21,7 +21,7 @@
   sind nicht im Code festgelegt; die Teilnahmegrenze aus F03 steht als Datum in
   `content/tour.md`. Der
   zuletzt ausgeführte Playwright-Closed-Loop prüfte fünf Viewports
-  (375, 412, 767, 768 und 1280 px): 348/348 PASS am 2026-11-29,
+  (375, 412, 767, 768 und 1280 px): 358/358 PASS am 2026-11-29,
   Screenshots und Messwerte in
   `web/.visual-report/REPORT.md`. Der Schalter „Slideshow auf der Startseite“
   ist standardmäßig an und speichert den Zustand lokal; ausgeschaltet werden
@@ -37,7 +37,7 @@
   Der Einstellungsdialog hat einen sticky Kopf mit stets erreichbarem
   Schließen-Button (mindestens 44 × 44 px); Button, Backdrop und Escape
   schließen ihn und geben den Fokus an den Einstellungsauslöser zurück.
-  Am 2026-11-29 nach der Schriftgrößenangleichung: 91/91 Node-Tests, Produktionsbuild und 348/348
+  Am 2026-11-29 nach dem Logistik-Umbau: 92/92 Node-Tests, Produktionsbuild und 358/358
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -185,6 +185,23 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Logistik übersichtlicher gestalten
+
+- `web/src/logistics.js`, `web/src/main.js` und `web/src/style.css`:
+  sechs Themenkarten mit Sprungnavigation und Fortschritt; ab 900 px zwei
+  Spalten. Titel stehen oberhalb der Beschreibung neben mindestens
+  44 × 44 px großen Checkboxen, erledigte Punkte sind farblich markiert.
+  Vorhandene Markdown-Inhalte, Reihenfolge und der indexbasierte Schlüssel
+  `balkan-ride-2027-logistics` bleiben erhalten.
+- Regression `web/tests/issue-logistics-layout.test.js` prüft gespeicherte
+  Häkchen, Fortschritt, erneutes Rendern und Kartenstruktur. Der Visual-Check
+  prüft 17 Punkte, Navigation, Reload-Persistenz, Spalten, Tippflächen,
+  Wortbrüche, Kollisionen und Überlauf in fünf Schriftstufen und Viewports.
+- App `v2.167`, Cache `v180`; 92/92 Node-Tests, Build und 358/358
+  Visual-Prüfungen lokal erfolgreich. Screenshots und Messwerte im Bericht
+  `web/.visual-report/REPORT.md`; Chromium-Tests sind keine reale iOS-Abnahme.
+  Versionierung separat ausgeführt, Commit ohne pauschalen Hook-Versionsbump.
 
 ### 2026-11-29 – Mitfahren und Planung an Reiseverlauf angeglichen
 
