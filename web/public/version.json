@@ -1,7 +1,12 @@
 {
-  "version": "v2.168",
-  "serviceWorkerCache": "v181",
+  "version": "v2.169",
+  "serviceWorkerCache": "v182",
   "serviceWorkerHistory": [
+    {
+      "version": "v182",
+      "date": "2026-11-29",
+      "message": "Logistik: internen D19-Hinweis entfernt und Update-Aktion sofort sichtbar"
+    },
     {
       "version": "v181",
       "date": "2026-11-29",
@@ -459,6 +464,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.169",
+      "date": "2026-11-29",
+      "message": "Logistik: internen D19-Hinweis entfernt und Update-Aktion sofort sichtbar"
+    },
     {
       "version": "v2.168",
       "date": "2026-11-29",

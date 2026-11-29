@@ -7,7 +7,7 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.168`, Service-Worker-Cache `v181`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.169`, Service-Worker-Cache `v182`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
   Rebase auf `origin/main` abgeschlossen). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -37,7 +37,7 @@
   Der Einstellungsdialog hat einen sticky Kopf mit stets erreichbarem
   Schließen-Button (mindestens 44 × 44 px); Button, Backdrop und Escape
   schließen ihn und geben den Fokus an den Einstellungsauslöser zurück.
-  Am 2026-11-29 nach der Logistik-Präzisierung: 93/93 Node-Tests, Produktionsbuild und 358/358
+  Am 2026-11-29 nach dem Update-Dialog-Fix: 94/94 Node-Tests, Produktionsbuild und 363/363
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -185,6 +185,25 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Update-Dialog reagiert sofort; D19-Internnotiz entfernt
+
+- Den internen Absatz zur D19-Höhenmeter-Interpretation aus
+  `web/src/content/logistik.md` entfernt. Regressionstest und visueller
+  Check prüfen, dass der technische Text nicht mehr in der Logistik-Ansicht
+  auftaucht. `web/src/main.js` enthielt keine Kopie des Absatzes.
+- Beim Klick auf „Jetzt aktualisieren“ wird der Button deaktiviert und sein
+  Text sofort auf „Wird aktualisiert …“ gesetzt. Die Zielversion wird
+  gespeichert und der Update-Dialog geschlossen; nur ein bereits bekannter
+  wartender Service Worker erhält `SKIP_WAITING`. Auf `controllerchange`
+  wird höchstens 300 ms gewartet, sonst folgt sofort der Reload. Die bisherige
+  verzögerte Registrierungssuche ist entfernt.
+- Regressionen prüfen UI-Feedback, Reihenfolge Dialogschluss/Reload,
+  Worker-Timeout bis 300 ms und fehlenden Worker; D19-Absatz wird geprüft.
+- Version `v2.169`/Cache `v182`; 94/94 Node-Tests, Produktionsbuild und
+  363/363 Visual-Prüfungen lokal erfolgreich. Screenshots/Messwerte:
+  `web/.visual-report/REPORT.md`. Veröffentlichung auf `main`; CI-Lauf nach
+  Push abzuwarten.
 
 ### 2026-11-29 – Einreisedokumente und Logistik-CI präzisiert
 

@@ -674,15 +674,16 @@ function initializeUpdateChecks() {
   });
   updateNow.addEventListener('click', async () => {
     updateNow.disabled = true;
-    updateStatus.textContent = 'Das Update wird vorbereitet …';
+    updateNow.textContent = 'Wird aktualisiert …';
+    updateStatus.textContent = 'Die App wird jetzt neu geladen …';
     await activateUpdate({
       version: updateDialog.dataset.updateVersion,
       storage: { setItem: (key, value) => localStorage.setItem(key, value) },
       registration,
       serviceWorker: navigator.serviceWorker,
-      scope: import.meta.env.BASE_URL,
       online: navigator.onLine !== false,
       notifyOffline: () => window.alert('Du bist offline. Neue Inhalte können erst mit Internetverbindung geladen werden.'),
+      closeDialog: () => updateDialog.close(),
       reload: () => window.location.reload(),
     });
   });

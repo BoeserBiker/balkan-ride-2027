@@ -40,34 +40,19 @@ export function isUpdateDismissed(version, dismissedVersion) {
   return true;
 }
 
-export async function activateUpdate({ version, storage, registration, serviceWorker, scope, online, notifyOffline, reload }) {
+export async function activateUpdate({
+  version, storage, registration, serviceWorker, online, notifyOffline, closeDialog = () => {}, reload,
+}) {
   try {
     try {
       storage.setItem('balkan-ride-known-update', version);
     } catch (error) {
       console.error('Die Zielversion konnte nicht gespeichert werden.', error);
     }
+    closeDialog();
     if (!online) {
       notifyOffline();
       return;
-    }
-    if (!registration && serviceWorker?.getRegistration) {
-      let timeout;
-      try {
-        registration = await Promise.race([
-          serviceWorker.getRegistration(scope),
-          new Promise((resolve) => {
-            timeout = setTimeout(() => {
-              console.error('Zeitüberschreitung beim Abrufen der Service-Worker-Registrierung.');
-              resolve();
-            }, 600);
-          }),
-        ]);
-      } catch (error) {
-        console.error('Die Service-Worker-Registrierung konnte nicht abgerufen werden.', error);
-      } finally {
-        clearTimeout(timeout);
-      }
     }
     if (registration?.waiting && serviceWorker) {
       await new Promise((resolve) => {
@@ -76,7 +61,7 @@ export async function activateUpdate({ version, storage, registration, serviceWo
           serviceWorker.removeEventListener('controllerchange', finish);
           resolve();
         };
-        const timeout = setTimeout(finish, 600);
+        const timeout = setTimeout(finish, 300);
         serviceWorker.addEventListener('controllerchange', finish);
         try {
           registration.waiting.postMessage({ type: 'SKIP_WAITING' });

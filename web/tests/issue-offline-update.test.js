@@ -92,13 +92,17 @@ test('real update checks show both notices at every width and remember later acr
         dataset: {}, hidden: true, open: false, listeners: {}, children: [],
         addEventListener(type, handler) { this.listeners[type] = handler; },
         showModal() { this.open = true; },
-        close() { this.open = false; this.listeners.close?.(); },
+        close() { this.open = false; this.onClose?.(); this.listeners.close?.(); },
         append(child) { this.children.push(child); },
       });
       const document = {
         visibilityState: 'visible',
         querySelector(selector) {
-          if (!elements.has(selector)) elements.set(selector, element());
+          if (!elements.has(selector)) {
+            const created = element();
+            if (selector === '#program-update-dialog') created.onClose = () => window.events.push('close');
+            elements.set(selector, created);
+          }
           return elements.get(selector);
         },
         createElement: element,
@@ -107,7 +111,8 @@ test('real update checks show both notices at every width and remember later acr
       const window = {
         innerWidth: width,
         listeners: {},
-        location: { reload() { window.reloadCount += 1; } },
+        events: [],
+        location: { reload() { window.reloadCount += 1; window.events.push('reload'); } },
         reloadCount: 0,
         alert() { assert.fail('Unexpected offline notice'); },
         addEventListener(type, handler) { this.listeners[type] = handler; },
@@ -153,10 +158,16 @@ test('real update checks show both notices at every width and remember later acr
     assert.equal(restarted.elements.get('#program-update-dialog').open, false, `${width}px: dismissed after restart`);
     version = 'v2.159';
     await restarted.window.listeners.online();
-    assert.equal(restarted.elements.get('#program-update-dialog').open, true, `${width}px: higher version visible`);
-    await restarted.elements.get('#program-update-now').listeners.click();
+    const updateDialog = restarted.elements.get('#program-update-dialog');
+    const updateButton = restarted.elements.get('#program-update-now');
+    assert.equal(updateDialog.open, true, `${width}px: higher version visible`);
+    await updateButton.listeners.click();
     assert.equal(storage.getItem('balkan-ride-known-update'), 'v2.159');
     assert.equal(restarted.window.reloadCount, 1, `${width}px: reload without waiting worker`);
+    assert.equal(updateDialog.open, false, `${width}px: dialog closes immediately`);
+    assert.equal(updateButton.disabled, true, `${width}px: update button is disabled immediately`);
+    assert.equal(updateButton.textContent, 'Wird aktualisiert …', `${width}px: update feedback is visible`);
+    assert.deepEqual(restarted.window.events, ['close', 'reload'], `${width}px: close precedes reload`);
     assert.doesNotMatch(restarted.elements.get('#program-update-status').textContent, /fehlgeschlagen/i);
     toggle.checked = false;
     toggle.change();
@@ -195,7 +206,7 @@ test('offline update warns before reloading without activating a waiting worker'
   assert.deepEqual(events, ['saved', 'offline', 'reload']);
 });
 
-test('waiting worker activates on controller change or falls back to reload after 600 ms', async () => {
+test('waiting worker activates on controller change or reloads after at most 300 ms', async () => {
   for (const change of [true, false]) {
     const workerEvents = new EventTarget();
     const messages = [];
@@ -215,32 +226,29 @@ test('waiting worker activates on controller change or falls back to reload afte
     });
     assert.deepEqual(messages, [{ type: 'SKIP_WAITING' }]);
     assert.equal(reloaded, true);
-    if (!change) assert.ok(Date.now() - started >= 550, 'timeout is approximately 600 ms');
+    if (!change) {
+      assert.ok(Date.now() - started >= 250, 'timeout waits briefly for controllerchange');
+      assert.ok(Date.now() - started <= 400, 'timeout never delays reload beyond 300 ms plus scheduling');
+    }
   }
 });
 
-test('a waiting worker is found even if registration has not yet reached the update dialog', async () => {
+test('reloads immediately rather than waiting to discover a missing registration', async () => {
   const serviceWorker = new EventTarget();
-  const messages = [];
-  serviceWorker.getRegistration = async (scope) => {
-    assert.equal(scope, '/balkan-ride-2027/');
-    return { waiting: { postMessage(message) {
-      messages.push(message);
-      serviceWorker.dispatchEvent(new Event('controllerchange'));
-    } } };
-  };
+  serviceWorker.getRegistration = () => assert.fail('Must not delay to search for another registration');
   let reloaded = false;
+  const started = Date.now();
   await activateUpdate({
     version: 'v2.158',
     storage: { setItem() {} },
     serviceWorker,
-    scope: '/balkan-ride-2027/',
+    registration: null,
     online: true,
     notifyOffline: () => assert.fail('Unexpected offline notice'),
     reload: () => { reloaded = true; },
   });
-  assert.deepEqual(messages, [{ type: 'SKIP_WAITING' }]);
   assert.equal(reloaded, true);
+  assert.ok(Date.now() - started < 100);
 });
 
 test('five font-size steps are scaled by exactly 1.5', () => {

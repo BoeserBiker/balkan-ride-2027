@@ -17,6 +17,10 @@ test('travel documents distinguish country validity and motorcycle references re
   assert.doesNotMatch(bookings, /BMW/i);
 });
 
+test('logistics content omits internal D19 elevation notes', () => {
+  assert.doesNotMatch(markdown, /D19 Seetag|hoehenmeter:\s*0|GPS-Linie über See/);
+});
+
 test('logistics preserves stored checks and updates progress and topic navigation', () => {
   const { document, Event } = parseHTML('<main><p id="logistics-progress"></p><nav id="logistics-navigation"></nav><div id="logistics-checklist"></div></main>');
   const saved = new Map([['balkan-ride-2027-logistics', JSON.stringify({ 0: true })]]);

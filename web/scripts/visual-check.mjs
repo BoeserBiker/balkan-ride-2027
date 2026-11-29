@@ -1283,6 +1283,10 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
       await setFontStep(page, 2);
     }
     if (view.id === 'logistics') {
+      const internalD19Note = await page.locator('#logistics').innerText();
+      record('Logistik: interner D19-Höhenmeterhinweis wird nicht angezeigt',
+        !/D19 Seetag|hoehenmeter:\s*0|GPS-Linie über See/.test(internalD19Note),
+        'interne technische Notiz fehlt');
       const measurements = [];
       for (const step of [1, 2, 3, 4, 5]) {
         await setFontStep(page, step);
