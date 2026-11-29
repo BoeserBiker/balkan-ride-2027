@@ -7,7 +7,7 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.164`, Service-Worker-Cache `v177`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.165`, Service-Worker-Cache `v178`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
   Rebase auf `origin/main` abgeschlossen). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -203,6 +203,11 @@
   Visual-Prüfungen lokal erfolgreich; `git diff --check` ohne Befund.
   Bericht: `web/.visual-report/REPORT.md` (2026-11-29T12:41:05Z).
   Veröffentlichung erfolgt per normalem Fast-Forward-Push, ohne Force-Push.
+- Der lokale Pre-Commit-Hook erhöhte beim Dokumentationscommit zusätzlich
+  auf `v2.165`/`v178`. Auch dieser tatsächlich gepushte Web-Stand wurde danach
+  erneut mit 91/91 Node-Tests, Produktionsbuild und 343/343 Visual-Prüfungen
+  erfolgreich geprüft. Die reine Dokumentationskorrektur wird ohne erneuten
+  Hook-Versionsbump committet; Tests wurden zuvor separat ausgeführt.
 
 ### 2026-11-29 – Einstellungsdialog jederzeit schließen (lokal)
 
