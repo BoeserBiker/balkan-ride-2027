@@ -7,9 +7,9 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.163`, Service-Worker-Cache `v176`
-  (synchron laut `web/public/version.json` und `web/public/sw.js`, lokale
-  Änderungen noch nicht committet). Die App
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.164`, Service-Worker-Cache `v177`
+  (synchron laut `web/public/version.json` und `web/public/sw.js`,
+  Rebase auf `origin/main` abgeschlossen). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
   die 22 Roadbook-Tage; das Hauptmenü zeigt dafür „Tourübersicht“ ab 768 px
   und „Tour“ darunter. Daneben bestehen die Ansichten Etappen/Galerie/Logistik, einen 5-Stufen-
@@ -37,7 +37,7 @@
   Der Einstellungsdialog hat einen sticky Kopf mit stets erreichbarem
   Schließen-Button (mindestens 44 × 44 px); Button, Backdrop und Escape
   schließen ihn und geben den Fokus an den Einstellungsauslöser zurück.
-  Am 2026-11-29: 81/81 Node-Tests, Produktionsbuild und 343/343
+  Am 2026-11-29 nach dem Rebase: 91/91 Node-Tests, Produktionsbuild und 343/343
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -185,6 +185,24 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Rebase auf origin/main zusammengeführt
+
+- Rebase der lokalen Commits `94b307a` und `e6c20bd` auf `a3aae6a`
+  abgeschlossen. Konflikte in `web/public/sw.js`, `web/public/version.json`
+  und `web/src/main.js` zusammengeführt; kein Commit übersprungen.
+- iOS-Download-Anbindung, lückenlose Galerie-Lightbox-Indizes und mobile
+  Kartenanpassungen aus dem Remote-Stand bleiben erhalten. Ebenso erhalten:
+  Update-Schalter mit Standard Aus, halbierte Schriftgrößen in Mitfahren/
+  Stand der Planung und sticky Schließen-Button mit Backdrop/Escape.
+- Beide Versionshistorien zusammengeführt, auch bei zuvor kollidierenden
+  Versionsnummern bleiben die Beschreibungen beider Entwicklungszweige
+  erhalten. Ergebnis `v2.164`/`v177`, höher als `origin/main` (`v2.161`/`v174`).
+  Kein zusätzlicher Versionsbump erforderlich.
+- Nach dem Zusammenführen: 91/91 Node-Tests, Produktionsbuild und 343/343
+  Visual-Prüfungen lokal erfolgreich; `git diff --check` ohne Befund.
+  Bericht: `web/.visual-report/REPORT.md` (2026-11-29T12:41:05Z).
+  Veröffentlichung erfolgt per normalem Fast-Forward-Push, ohne Force-Push.
 
 ### 2026-11-29 – Einstellungsdialog jederzeit schließen (lokal)
 

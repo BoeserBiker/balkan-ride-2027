@@ -1,7 +1,12 @@
 {
-  "version": "v2.164",
-  "serviceWorkerCache": "v177",
+  "version": "v2.165",
+  "serviceWorkerCache": "v178",
   "serviceWorkerHistory": [
+    {
+      "version": "v178",
+      "date": "2026-11-29",
+      "message": "feat(ui,settings): Schalter für Update-Hinweise beim Start (Standard: Aus) & prop. Schriftgröße"
+    },
     {
       "version": "v177",
       "date": "2026-11-29",
@@ -439,6 +444,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.165",
+      "date": "2026-11-29",
+      "message": "feat(ui,settings): Schalter für Update-Hinweise beim Start (Standard: Aus) & prop. Schriftgröße"
+    },
     {
       "version": "v2.164",
       "date": "2026-11-29",
