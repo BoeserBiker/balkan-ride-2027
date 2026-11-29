@@ -205,7 +205,11 @@
 - Nur Workflow und Daily geändert, App `v2.165`/Cache `v178` unverändert.
   Commit ohne lokalen Pre-Commit-Hook, um dessen pauschalen Versionsbump
   für diese reine CI-Korrektur zu vermeiden; Prüfungen separat ausgeführt.
-  Abschließender Nachweis des Artefakt-Uploads erfolgt im Pages-Lauf nach Push.
+  Nach Push auf `main`: Pages-Lauf `46264802854` erfolgreich, ebenfalls
+  91/91 Node-Tests und 343/343 Visual-Prüfungen. Keine Upload-Warnung mehr.
+  Artefakt `visual-report` (ID `15311740992`, 9.786.842 Bytes) erfolgreich
+  hochgeladen; heruntergeladenes ZIP enthält `REPORT.md` mit PASS und alle
+  47 Screenshots. Deployment ebenfalls erfolgreich.
 
 ### 2026-11-29 – Rebase auf origin/main zusammengeführt
 
