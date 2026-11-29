@@ -294,7 +294,7 @@ test('centers the settings dialog heading', () => {
   assert.equal(normalizeText(heading), 'Einstellungen');
   const declarations = css.declarations('.settings-dialog h2');
   assert.equal(declarations['text-align'], 'center');
-  assert.equal(declarations.margin, '0 0 20px');
+  assert.equal(declarations.margin, '0');
 });
 
 test('renders accessible version-card toggles below update button without separate history bars', () => {

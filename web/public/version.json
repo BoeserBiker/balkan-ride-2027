@@ -1,7 +1,17 @@
 {
-  "version": "v2.162",
-  "serviceWorkerCache": "v175",
+  "version": "v2.164",
+  "serviceWorkerCache": "v177",
   "serviceWorkerHistory": [
+    {
+      "version": "v177",
+      "date": "2026-11-29",
+      "message": "feat(ui,settings): Schalter für Update-Hinweise beim Start (Standard: Aus) & prop. Schriftgröße"
+    },
+    {
+      "version": "v176",
+      "date": "2026-11-29",
+      "message": "Einstellungen: Sticky Schliessen-Button und Backdrop-Schliessen ergaenzt"
+    },
     {
       "version": "v175",
       "date": "2026-11-29",
@@ -429,6 +439,16 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.164",
+      "date": "2026-11-29",
+      "message": "feat(ui,settings): Schalter für Update-Hinweise beim Start (Standard: Aus) & prop. Schriftgröße"
+    },
+    {
+      "version": "v2.163",
+      "date": "2026-11-29",
+      "message": "Einstellungen: Sticky Schliessen-Button und Backdrop-Schliessen ergaenzt"
+    },
     {
       "version": "v2.162",
       "date": "2026-11-29",

@@ -1463,6 +1463,40 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
 
+  const stickyChecks = [];
+  for (const step of [1, 2, 3, 4, 5]) {
+    await setFontStep(page, step);
+    for (const position of [0, .5, 1]) {
+      stickyChecks.push(await page.evaluate((fraction) => {
+        const dialog = document.querySelector('#settings-dialog');
+        dialog.scrollTop = (dialog.scrollHeight - dialog.clientHeight) * fraction;
+        const button = dialog.querySelector('.settings-close');
+        const heading = dialog.querySelector('#settings-title').getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        const box = dialog.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return rect.width >= 44 && rect.height >= 44 && rect.top >= box.top
+          && rect.bottom <= box.bottom && heading.top >= box.top && heading.bottom <= box.bottom
+          && Boolean(hit && button.contains(hit));
+      }, position));
+    }
+  }
+  record('Einstellungen: Sticky Schließen-Button in allen Stufen und Scrollpositionen erreichbar',
+    stickyChecks.every(Boolean), `${stickyChecks.filter(Boolean).length}/${stickyChecks.length} Positionen`);
+  await page.locator('.settings-close').click();
+  const closedByButton = await page.locator('#settings-dialog').evaluate((dialog) => !dialog.open);
+  await page.locator('#settings-toggle').click();
+  await page.mouse.click(1, 1);
+  const closedByBackdrop = await page.locator('#settings-dialog').evaluate((dialog) => !dialog.open);
+  await page.locator('#settings-toggle').click();
+  await page.keyboard.press('Escape');
+  const closedByEscape = await page.locator('#settings-dialog').evaluate((dialog) => !dialog.open);
+  record('Einstellungen: Schließen per Button, Backdrop und Escape',
+    closedByButton && closedByBackdrop && closedByEscape,
+    `Button=${closedByButton}; Backdrop=${closedByBackdrop}; Escape=${closedByEscape}`);
+  await page.locator('#settings-toggle').click();
+  await setFontStep(page, 2);
+  await page.locator('#settings-dialog').evaluate((dialog) => { dialog.scrollTop = 0; });
   await runCurrentChangeChecks(page, record, shot);
   await page.locator('.settings-close').click();
   const updateDialogMetrics = await page.evaluate(() => {

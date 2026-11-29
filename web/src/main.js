@@ -201,6 +201,10 @@ function initializeSettings() {
     toggle.setAttribute('aria-expanded', 'true');
   });
   dialog.querySelector('.settings-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    dialog.close();
+  });
   dialog.addEventListener('close', () => {
     toggle.setAttribute('aria-expanded', 'false');
     toggle.focus();
@@ -395,8 +399,10 @@ function renderShell() {
       </nav>
     </dialog>
     <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
-      <button class="settings-close" type="button" aria-label="Einstellungen schließen">×</button>
-      <h2 id="settings-title">Einstellungen</h2>
+      <header class="settings-header">
+        <h2 id="settings-title">Einstellungen</h2>
+        <button class="settings-close" type="button" aria-label="Einstellungen schließen">×</button>
+      </header>
       <fieldset class="settings-group">
         <legend>Farbschema</legend>
         <div class="theme-options">

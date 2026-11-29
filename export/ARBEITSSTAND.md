@@ -7,7 +7,7 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.161`, Service-Worker-Cache `v174`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.163`, Service-Worker-Cache `v176`
   (synchron laut `web/public/version.json` und `web/public/sw.js`, lokale
   Änderungen noch nicht committet). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -21,7 +21,7 @@
   sind nicht im Code festgelegt; die Teilnahmegrenze aus F03 steht als Datum in
   `content/tour.md`. Der
   zuletzt ausgeführte Playwright-Closed-Loop prüfte fünf Viewports
-  (375, 412, 767, 768 und 1280 px): 333/333 PASS am 2026-11-29,
+  (375, 412, 767, 768 und 1280 px): 343/343 PASS am 2026-11-29,
   Screenshots und Messwerte in
   `web/.visual-report/REPORT.md`. Der Schalter „Slideshow auf der Startseite“
   ist standardmäßig an und speichert den Zustand lokal; ausgeschaltet werden
@@ -34,7 +34,10 @@
   betrug bei allen vier Viewports 0,0 px. In Schriftstufe 5/5 lagen beide
   Versionskarten unter dem Aktualisierungsbutton; App- und Cache-Historie
   ließen sich ohne horizontalen oder vertikalen Inhaltsüberlauf exklusiv öffnen.
-  Am 2026-11-29: 79/79 Node-Tests, Produktionsbuild und 333/333
+  Der Einstellungsdialog hat einen sticky Kopf mit stets erreichbarem
+  Schließen-Button (mindestens 44 × 44 px); Button, Backdrop und Escape
+  schließen ihn und geben den Fokus an den Einstellungsauslöser zurück.
+  Am 2026-11-29: 81/81 Node-Tests, Produktionsbuild und 343/343
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -182,6 +185,26 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Einstellungsdialog jederzeit schließen (lokal)
+
+- Kopf mit Überschrift und Schließen-Button bleibt beim Scrollen oben stehen;
+  deckender Hintergrund verhindert Überlagerung durch den Dialoginhalt.
+  Die Tippfläche beträgt mindestens 44 × 44 px, mit kontrastreicher
+  Textfarbe und sichtbarem Rahmen.
+- Bestehendes Backdrop-Schließen bleibt erhalten; Klicks innerhalb des
+  Dialogs schließen nicht versehentlich. Escape nutzt ausdrücklich den
+  `cancel`-Handler. Alle Schließwege setzen Fokus und `aria-expanded` zurück.
+- Quellen: `web/src/main.js`, `web/src/style.css`,
+  `web/tests/issue-settings-close.test.js`, `web/scripts/visual-check.mjs`.
+- Versionierungs-Skript einmal ausgeführt: `v2.162`/`v175` auf
+  `v2.163`/`v176`, App- und Cache-Historie synchron fortgeschrieben.
+- Verifikation: 81/81 Node-Tests, Produktionsbuild und 343/343
+  Visual-Prüfungen bestanden. In jedem der fünf Viewports waren Kopf und
+  Schließen-Button bei allen fünf Schriftstufen oben, mittig und unten
+  erreichbar (je 15/15 Positionen); Button, Backdrop und Escape erfolgreich.
+  Bericht: `web/.visual-report/REPORT.md`. Chromium-Prüfung, keine reale
+  iPhone-/Safari-Abnahme. Kein Commit oder Push.
 
 ### 2026-11-29 – Automatische Update-Hinweise optional (lokal)
 
