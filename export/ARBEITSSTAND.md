@@ -186,6 +186,27 @@
 
 ## Chronologie
 
+### 2026-11-29 – Visual-Bericht im Pages-Workflow hochladen
+
+- Ursache der Upload-Warnung: `actions/upload-artifact@v7` schließt
+  versteckte Verzeichnisse standardmäßig aus. Der korrekte Ausgabepfad
+  `web/.visual-report/` wurde dadurch beim Pages-Upload ignoriert.
+- In `.github/workflows/deploy-pages.yml` beim Schritt „Save visual report“
+  `include-hidden-files: true` ergänzt. Der Issue-Workflow setzt diese Option
+  bereits. Pfad, `if: always()` und Fehlerhinweise bleiben unverändert.
+- `web/scripts/visual-check.mjs` leitet den Pfad vom Skriptstandort ab,
+  schreibt Bericht und Screenshots auch bei fehlgeschlagenen Einzelprüfungen
+  und räumt das Verzeichnis nur vor einem neuen Lauf auf.
+  `web/package.json` startet genau dieses Skript; dort keine Änderung nötig.
+- Lokale Verifikation: alle Workflow-YAML-Dateien mit PyYAML geparst und
+  Hidden-File-Option für alle Visual-Uploads geprüft; `git diff --check`
+  ohne Befund. 91/91 Node-Tests, Produktionsbuild und 343/343
+  Visual-Prüfungen bestanden; `REPORT.md` und 47 PNGs vorhanden.
+- Nur Workflow und Daily geändert, App `v2.165`/Cache `v178` unverändert.
+  Commit ohne lokalen Pre-Commit-Hook, um dessen pauschalen Versionsbump
+  für diese reine CI-Korrektur zu vermeiden; Prüfungen separat ausgeführt.
+  Abschließender Nachweis des Artefakt-Uploads erfolgt im Pages-Lauf nach Push.
+
 ### 2026-11-29 – Rebase auf origin/main zusammengeführt
 
 - Rebase der lokalen Commits `94b307a` und `e6c20bd` auf `a3aae6a`

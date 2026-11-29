@@ -56,6 +56,7 @@ jobs:
         with:
           name: visual-report
           path: web/.visual-report/
+          include-hidden-files: true
           if-no-files-found: warn
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
