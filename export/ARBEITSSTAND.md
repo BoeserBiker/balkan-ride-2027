@@ -7,7 +7,7 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.167`, Service-Worker-Cache `v180`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.168`, Service-Worker-Cache `v181`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
   Rebase auf `origin/main` abgeschlossen). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -37,7 +37,7 @@
   Der Einstellungsdialog hat einen sticky Kopf mit stets erreichbarem
   Schließen-Button (mindestens 44 × 44 px); Button, Backdrop und Escape
   schließen ihn und geben den Fokus an den Einstellungsauslöser zurück.
-  Am 2026-11-29 nach dem Logistik-Umbau: 92/92 Node-Tests, Produktionsbuild und 358/358
+  Am 2026-11-29 nach der Logistik-Präzisierung: 93/93 Node-Tests, Produktionsbuild und 358/358
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -185,6 +185,33 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Einreisedokumente und Logistik-CI präzisiert
+
+- `web/src/content/logistik.md`: deutscher Personalausweis als mögliche
+  Einreiseunterlage, mit Montenegro-Grenze von 30 Tagen bzw. Durchreise.
+  Vorsorglich drei Monate über Ausreise; Nordmazedonien verlangt zusätzlich
+  sechs Monate Gültigkeit bei Einreise. Vorläufige Personalausweise werden
+  in den vier genannten Nicht-EU-Ländern nicht akzeptiert; ein hinreichend
+  gültiger Reisepass wird als Reserve empfohlen. Die konkreten Hinweise und
+  Quellenlinks des Auswärtigen Amts sind vor der Abreise erneut zu prüfen.
+- Quellen am 29.11.2026 abgerufen: Auswärtiges Amt, Reise- und
+  Sicherheitshinweise, Abschnitte Einreise/Reisedokumente:
+  [Bosnien und Herzegowina](https://www.auswaertiges-amt.de/opendata/travelwarning/207694),
+  [Montenegro](https://www.auswaertiges-amt.de/opendata/travelwarning/216330),
+  [Albanien](https://www.auswaertiges-amt.de/opendata/travelwarning/216248),
+  [Nordmazedonien](https://www.auswaertiges-amt.de/opendata/travelwarning/207612).
+  Vorläufige Reisepässe sind laut diesen Quellen zulässig; ein genereller
+  Ausschluss vorläufiger Dokumente und eine schnellere Grenzkontrolle durch
+  Reisepässe sind nicht belegt.
+- Modellnennungen im Buchungsabschnitt neutral durch Motorrad ersetzt.
+  Der Linux-Lauf `46271540150` scheiterte mit 357/358, weil der neue
+  Wortbruchtest den erlaubten Umbruch am Bindestrich in „GPX-Tracks“ als
+  Fehler wertete; Prüfung auf Brüche innerhalb alphanumerischer Wortteile
+  korrigiert, ohne echte Wortbrüche auszunehmen.
+- Version `v2.168`/Cache `v181`; lokal 93/93 Node-Tests, Build und
+  358/358 Visual-Prüfungen erfolgreich. Kein Nachweis realer Geräte oder
+  zukünftiger Einreisebestimmungen. CI-Prüfung nach Push erforderlich.
 
 ### 2026-11-29 – Logistik übersichtlicher gestalten
 

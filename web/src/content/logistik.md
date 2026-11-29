@@ -3,7 +3,7 @@
 ## 1. Papiere & Dokumente (Keine Überraschungen an den Grenzen)
 * [ ] **Grüne Versicherungskarte (IVK):** Unbedingt prüfen, ob Nicht-EU-Länder (Bosnien-Herzegowina, Montenegro, Albanien, Nordmazedonien) auf der Karte abgedeckt bzw. nicht durchgestrichen sind.
 * [ ] **Fahrzeugpapiere:** Falls das Motorrad nicht auf den eigenen Namen zugelassen ist, internationale Fahrzeughollmacht (auf Englisch) mitführen.
-* [ ] **Ausweisdokumente:** Reisepass (mindestens 6 Monate über das Rückreisedatum hinaus gültig) und Personalausweis.
+* [ ] **Ausweisdokumente:** Deutsche Staatsangehörige können für diese Tour mit gültigem Personalausweis reisen; in Montenegro gilt das für Durchreise oder Aufenthalte bis 30 Tage. Der Personalausweis sollte mindestens 3 Monate über die Ausreise hinaus gültig sein und muss für Nordmazedonien bei Einreise noch mindestens 6 Monate gültig sein. Vorläufige Personalausweise werden in Bosnien und Herzegowina, Montenegro, Albanien und Nordmazedonien nicht akzeptiert. Einen ebenfalls ausreichend gültigen Reisepass als Reserve dringend mitnehmen. Einreisebestimmungen vor der Abreise erneut prüfen. Quellen: Auswärtiges Amt, Stand 29.11.2026: [Bosnien und Herzegowina](https://www.auswaertiges-amt.de/opendata/travelwarning/207694), [Montenegro](https://www.auswaertiges-amt.de/opendata/travelwarning/216330), [Albanien](https://www.auswaertiges-amt.de/opendata/travelwarning/216248), [Nordmazedonien](https://www.auswaertiges-amt.de/opendata/travelwarning/207612).
 
 ## 2. Technische Routen-Realität & Navigation
 * [ ] **Realistische Etappenziele:** 150 bis 200 km im Hochgebirge (z. B. Vršič-Pass, Tara-Schlucht, albanische Pässe) sind reine 6- bis 8-Stunden-Fahrttage inklusive Pausen.
@@ -18,9 +18,9 @@
 * [ ] **Gruppengröße:** Die Obergrenze für Motorräder steht in der Tourübersicht unter „Mitfahren“. Eine kleine Gruppe hilft, an Grenzen, Tankstellen und Hotels reibungslos zu agieren.
 
 ## 5. Final-Plan V7: Buchungen und feste Entscheidungspunkte
-* [ ] **Adriafähre am 25.09.2027:** Igoumenitsa–Fusina für zwei Personen, BMW 800 GS und Kabine verbindlich beim Betreiber bestätigen. Der V7-Stand vom 19.11.2026 weist den September-Fahrplan noch nicht nach; Abfahrt, Ankunft und Check-in-Frist vor den Hotelbuchungen prüfen. Nur eine frühe Ankunft am 26.09. kann den Reservetag zurückbringen.
+* [ ] **Adriafähre am 25.09.2027:** Igoumenitsa–Fusina für zwei Personen, Motorrad und Kabine verbindlich beim Betreiber bestätigen. Der V7-Stand vom 19.11.2026 weist den September-Fahrplan noch nicht nach; Abfahrt, Ankunft und Check-in-Frist vor den Hotelbuchungen prüfen. Nur eine frühe Ankunft am 26.09. kann den Reservetag zurückbringen.
 * [ ] **Basis-Hotel Villach:** Dasselbe Hotel für die Motorradschleife buchen und schriftlich bestätigen lassen, dass PKW und Anhänger während der Abwesenheit sicher stehen können; Rückkehrnacht nach der Ausschiffung einplanen.
-* [ ] **Unterkunft Koman am 19.09.2027:** Unterkunft nahe dem Fähranleger mit sicherem Stellplatz für die BMW buchen. Das Motorrad bleibt während der Koman-Fährfahrt am 20.09. dort.
+* [ ] **Unterkunft Koman am 19.09.2027:** Unterkunft nahe dem Fähranleger mit sicherem Stellplatz für das Motorrad buchen. Das Motorrad bleibt während der Koman-Fährfahrt am 20.09. dort.
 * [ ] **Koman-Fähre am Vortag bestätigen:** Am 19.09.2027 Abfahrt, Rückfahrt und aktuelle Bedingungen direkt beim Betreiber prüfen. Die im V7 genannten Zeiten sind keine Fahrplanzusage für 2027.
 * [ ] **Meerblickzimmer Igoumenitsa am 24.09.2027:** Zimmer mit Meerblick schriftlich bestätigen; es ist die letzte Nacht vor dem geplanten Fährtag.
 * [ ] **Meteora-Klöster vor D17 prüfen:** Für Freitag, den 24.09.2027, die Öffnungszeiten und Ruhetage beider Klöster aktuell bestätigen. Laut V7 ist das Große Meteoron freitags geöffnet (dienstags Ruhetag), Varlaam freitags geschlossen und daher nur von außen vorgesehen. Kleidervorschriften und Zahlungsbedingungen ebenfalls aktuell prüfen.

@@ -1294,7 +1294,7 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
           for (const title of titles) {
             const node = title.firstChild;
             if (!node || node.nodeType !== Node.TEXT_NODE) continue;
-            for (const match of node.textContent.matchAll(/\S+/g)) {
+            for (const match of node.textContent.matchAll(/[\p{L}\p{N}]+/gu)) {
               const range = document.createRange();
               range.setStart(node, match.index);
               range.setEnd(node, match.index + match[0].length);

@@ -7,6 +7,16 @@ import { renderLogisticsChecklist } from '../src/logistics.js';
 
 const markdown = await readFile(new URL('../src/content/logistik.md', import.meta.url), 'utf8');
 
+test('travel documents distinguish country validity and motorcycle references remain neutral', () => {
+  const documents = markdown.split('\n').find((line) => line.includes('**Ausweisdokumente:**'));
+  assert.match(documents, /Nordmazedonien bei Einreise noch mindestens 6 Monate/);
+  assert.match(documents, /Vorläufige Personalausweise/);
+  assert.match(documents, /Reisepass als Reserve/);
+  assert.match(documents, /Auswärtiges Amt/);
+  const bookings = markdown.split('## 5.')[1].split('## 6.')[0];
+  assert.doesNotMatch(bookings, /BMW/i);
+});
+
 test('logistics preserves stored checks and updates progress and topic navigation', () => {
   const { document, Event } = parseHTML('<main><p id="logistics-progress"></p><nav id="logistics-navigation"></nav><div id="logistics-checklist"></div></main>');
   const saved = new Map([['balkan-ride-2027-logistics', JSON.stringify({ 0: true })]]);

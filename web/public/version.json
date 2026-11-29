@@ -1,7 +1,12 @@
 {
-  "version": "v2.167",
-  "serviceWorkerCache": "v180",
+  "version": "v2.168",
+  "serviceWorkerCache": "v181",
   "serviceWorkerHistory": [
+    {
+      "version": "v181",
+      "date": "2026-11-29",
+      "message": "Logistik: Einreisedokumente praezisiert und Motorradbezeichnungen neutralisiert"
+    },
     {
       "version": "v180",
       "date": "2026-11-29",
@@ -454,6 +459,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.168",
+      "date": "2026-11-29",
+      "message": "Logistik: Einreisedokumente praezisiert und Motorradbezeichnungen neutralisiert"
+    },
     {
       "version": "v2.167",
       "date": "2026-11-29",
