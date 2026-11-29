@@ -202,8 +202,11 @@
   Worker-Timeout bis 300 ms und fehlenden Worker; D19-Absatz wird geprüft.
 - Version `v2.169`/Cache `v182`; 94/94 Node-Tests, Produktionsbuild und
   363/363 Visual-Prüfungen lokal erfolgreich. Screenshots/Messwerte:
-  `web/.visual-report/REPORT.md`. Veröffentlichung auf `main`; CI-Lauf nach
-  Push abzuwarten.
+  `web/.visual-report/REPORT.md`. GitHub Actions-Lauf
+  [46287142321](https://github.com/BoeserBiker/balkan-ride-2027/actions/runs/46287142321)
+  ebenfalls erfolgreich: 94 Tests, Build, 363/363 Visual-Prüfungen,
+  Bericht hochgeladen und Pages-Deployment abgeschlossen. Live-Version
+  `v2.169`/`v182` per `version.json` bestätigt.
 
 ### 2026-11-29 – Einreisedokumente und Logistik-CI präzisiert
 
