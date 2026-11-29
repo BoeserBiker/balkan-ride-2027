@@ -7,7 +7,7 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.165`, Service-Worker-Cache `v178`
+- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.166`, Service-Worker-Cache `v179`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
   Rebase auf `origin/main` abgeschlossen). Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
@@ -21,7 +21,7 @@
   sind nicht im Code festgelegt; die Teilnahmegrenze aus F03 steht als Datum in
   `content/tour.md`. Der
   zuletzt ausgeführte Playwright-Closed-Loop prüfte fünf Viewports
-  (375, 412, 767, 768 und 1280 px): 343/343 PASS am 2026-11-29,
+  (375, 412, 767, 768 und 1280 px): 348/348 PASS am 2026-11-29,
   Screenshots und Messwerte in
   `web/.visual-report/REPORT.md`. Der Schalter „Slideshow auf der Startseite“
   ist standardmäßig an und speichert den Zustand lokal; ausgeschaltet werden
@@ -37,7 +37,7 @@
   Der Einstellungsdialog hat einen sticky Kopf mit stets erreichbarem
   Schließen-Button (mindestens 44 × 44 px); Button, Backdrop und Escape
   schließen ihn und geben den Fokus an den Einstellungsauslöser zurück.
-  Am 2026-11-29 nach dem Rebase: 91/91 Node-Tests, Produktionsbuild und 343/343
+  Am 2026-11-29 nach der Schriftgrößenangleichung: 91/91 Node-Tests, Produktionsbuild und 348/348
   Visual-Prüfungen erfolgreich, jeweils lokal. Der Desktop-Check zeigte das
   Höhenprofil bei 1280 × 800 px zwischen
   409 und 693 px; die aktuelle Prüfgrenze für die Unterkante beträgt 790 px
@@ -185,6 +185,25 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-11-29 – Mitfahren und Planung an Reiseverlauf angeglichen
+
+- 50-%-Sonderverkleinerung in `web/src/style.css` entfernt. Teilnahme-Liste,
+  Selbstcheck-Zeilen, Orientierungshinweis und Planungsliste nutzen mit
+  `.tour-itinerary a` dieselbe Schriftgröße `.875rem`; die Root-Skalierung
+  wirkt auf alle fünf Stufen unverändert.
+- Mitfahren und Stand der Planung nutzen wieder die gemeinsame
+  Sektionsüberschrift. Selbstcheck erhält als Zwischenüberschrift `1.125rem`.
+  Reiseverlauf und oberer Tourbereich bleiben unverändert.
+- Regression in `web/tests/issue-tour-landing.test.js` aktualisiert;
+  `web/scripts/visual-check.mjs` vergleicht die berechneten Schriftgrößen
+  in allen fünf Stufen und fünf Viewports. Mobil (375/412 px) sind Texte
+  18,375–26,25 px groß, Desktop 12,25–17,5 px, jeweils exakt wie Reiseverlauf.
+- Version einmal erhöht auf `v2.166`/`v179`. 91/91 Node-Tests,
+  Produktionsbuild und 348/348 Visual-Prüfungen lokal bestanden;
+  Bericht `web/.visual-report/REPORT.md`. Keine reale Safari-Abnahme.
+  Commit ohne pauschalen lokalen Hook-Versionsbump, da Versionierung und
+  Prüfungen bereits separat erfolgt sind; Veröffentlichung auf `main`.
 
 ### 2026-11-29 – Visual-Bericht im Pages-Workflow hochladen
 

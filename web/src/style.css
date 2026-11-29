@@ -633,27 +633,22 @@ h1, h2, h3, p { margin-top: 0; }
 .tour-day-meta { grid-column: 2; color: var(--muted); font-size: .8125rem; line-height: 1.4; overflow-wrap: anywhere; }
 .tour-join { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .tour-join > h2 { margin: 0; }
-.tour-join-list { margin: 0; padding-left: 1.1rem; list-style: disc; font-size: .9375rem; line-height: 1.6; }
+.tour-join-list { margin: 0; padding-left: 1.1rem; list-style: disc; line-height: 1.6; }
 .tour-contact-footer { display: flex; justify-content: center; margin-top: 2.5rem; }
 .tour-start .tour-contact { min-height: 48px; max-width: 100%; padding: .5rem 1.2rem; font-size: .8125rem; letter-spacing: .04em; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 .tour-selfcheck { min-width: 0; margin: 0; padding: 0; border: 0; }
-.tour-selfcheck legend { margin-bottom: .3rem; padding: 0; font-size: .875rem; font-weight: 700; }
-.tour-check { display: flex; align-items: flex-start; gap: .75rem; min-height: 44px; padding: .55rem 0; color: var(--text); font-size: .875rem; line-height: 1.5; cursor: pointer; }
+.tour-selfcheck legend { margin-bottom: .3rem; padding: 0; font-size: 1.125rem; font-weight: 700; }
+.tour-check { display: flex; align-items: flex-start; gap: .75rem; min-height: 44px; padding: .55rem 0; color: var(--text); line-height: 1.5; cursor: pointer; }
 .tour-check input { flex: none; width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; accent-color: var(--accent); }
 .tour-check span { min-width: 0; overflow-wrap: anywhere; }
 .tour-selfcheck .tour-note { margin: .4rem 0 0; }
-.tour-status-list { margin: 0; padding-left: 1.1rem; list-style: disc; color: var(--muted); font-size: .875rem; line-height: 1.65; }
+.tour-status-list { margin: 0; padding-left: 1.1rem; list-style: disc; color: var(--muted); line-height: 1.65; }
 .tour-status-list li + li { margin-top: .4rem; }
-.tour-join > h2,
-section[aria-labelledby="tour-status-title"] > h2 { font-size: calc(clamp(1.25rem, 3.5vw, 1.75rem) * .5); }
-.tour-join-list { font-size: calc(.9375rem * .5); }
-.tour-selfcheck legend { font-size: calc(.875rem * .5); }
-.tour-check { font-size: calc(.875rem * .5); }
-.tour-selfcheck .tour-note { font-size: calc(.8125rem * .5); }
-.tour-status-list { font-size: calc(.875rem * .5); }
+.tour-join-list, .tour-check, .tour-selfcheck .tour-note, .tour-status-list,
+.tour-itinerary a { font-size: .875rem; }
 .tour-itinerary { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); list-style: none; }
 .tour-itinerary li + li { border-top: 1px solid var(--line); }
-.tour-itinerary a { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 48px; padding: .5rem .9rem; border: 1px solid transparent; color: var(--text); font-size: .875rem; line-height: 1.35; text-decoration: none; }
+.tour-itinerary a { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto; align-items: center; gap: .6rem; min-height: 48px; padding: .5rem .9rem; border: 1px solid transparent; color: var(--text); line-height: 1.35; text-decoration: none; }
 .tour-itinerary a:focus-visible { outline: 2px solid var(--marker-highlight); outline-offset: -2px; }
 .tour-itinerary-route { min-width: 0; overflow-wrap: anywhere; }
 .tour-itinerary small { color: var(--muted); font-size: .75rem; white-space: nowrap; }

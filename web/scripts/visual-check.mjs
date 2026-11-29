@@ -700,6 +700,28 @@ async function runLandingChecks(page, record, shot) {
       && tourMap.ferry.legendColor.includes('rgb(255, 198, 74)') && tourMap.ferry.legendHeight === '5px',
     `Linien=${tourMap.ferry.count}; Adria-Stützpunkte=${tourMap.ferry.vertices}; Striche=${tourMap.ferry.dash}; Vordergrund=${tourMap.ferry.stroke}/${tourMap.ferry.strokeWidth}px; Kontur=${tourMap.ferry.outline}/${tourMap.ferry.outlineWidth}px; Legende=${tourMap.ferry.legend}`);
 
+  const typography = [];
+  for (const step of [1, 2, 3, 4, 5]) {
+    await setFontStep(page, step);
+    typography.push(await page.evaluate((fontStep) => {
+      const size = (selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+      const reference = size('.tour-itinerary-route');
+      const texts = [...document.querySelectorAll('.tour-join-list li, .tour-check span, .tour-selfcheck .tour-note, .tour-status-list li')];
+      const heading = size('#tour-itinerary-title');
+      const legend = size('.tour-selfcheck legend');
+      return {
+        step: fontStep, reference, heading, legend,
+        equal: texts.length > 0 && texts.every((element) => parseFloat(getComputedStyle(element).fontSize) === reference)
+          && size('#tour-join-title') === heading && size('#tour-status-title') === heading
+          && legend > reference && legend <= heading,
+      };
+    }, step));
+  }
+  await setFontStep(page, 2);
+  recordChange('Tourübersicht: Mitfahren und Planung entsprechen Reiseverlauf in allen fünf Schriftstufen',
+    typography.every((entry) => entry.equal),
+    typography.map((entry) => `${entry.step}/5: Text=${entry.reference}px, Überschrift=${entry.heading}px, Selbstcheck=${entry.legend}px, gleich=${entry.equal}`).join('; '));
+
   const targets = await page.evaluate(collectTargetSizes, [
     '#start .tour-cta', '#start .tour-contact', '#start .tour-card-list a', '#start .tour-mobile-highlights a', '#start .tour-itinerary a', '#start .tour-check', '#tour-map .leaflet-control-zoom a',
   ]);

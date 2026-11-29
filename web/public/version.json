@@ -1,7 +1,12 @@
 {
-  "version": "v2.165",
-  "serviceWorkerCache": "v178",
+  "version": "v2.166",
+  "serviceWorkerCache": "v179",
   "serviceWorkerHistory": [
+    {
+      "version": "v179",
+      "date": "2026-11-29",
+      "message": "Tour-Seite: Schriftgroessen in Mitfahren und Planung an Reiseverlauf angeglichen"
+    },
     {
       "version": "v178",
       "date": "2026-11-29",
@@ -444,6 +449,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.166",
+      "date": "2026-11-29",
+      "message": "Tour-Seite: Schriftgroessen in Mitfahren und Planung an Reiseverlauf angeglichen"
+    },
     {
       "version": "v2.165",
       "date": "2026-11-29",
