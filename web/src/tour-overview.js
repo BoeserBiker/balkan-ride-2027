@@ -465,7 +465,7 @@ export function renderTourOverview(overview, info) {
         <p class="eyebrow">DIE TOUR · ${overview.dayCount} TAGE · ${escapeHtml(overview.range.toUpperCase())}</p>
         <h1 id="tour-title">Balkan-Ride 2027</h1>
         <p class="tour-intro">Dein Überblick zur Tour: Zeitraum, Strecke, Länder und Highlights. Von hier geht es Tag für Tag ins Roadbook.</p>
-        <p class="tour-intro-mobile">Unsere Tour, dein Abenteuer!</p>
+        <p class="tour-intro-mobile">Deine Tour, unser Abenteuer!</p>
       </div>
       <section class="tour-mobile-highlights" aria-label="Kern-Highlights">
         <h2>Highlights</h2>
