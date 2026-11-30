@@ -1,7 +1,12 @@
 {
-  "version": "v2.169",
-  "serviceWorkerCache": "v182",
+  "version": "v2.170",
+  "serviceWorkerCache": "v183",
   "serviceWorkerHistory": [
+    {
+      "version": "v183",
+      "date": "2026-11-30",
+      "message": "fix(ui): Startbild beim App-Start auf iOS sichtbar statt schwarzem Bildschirm"
+    },
     {
       "version": "v182",
       "date": "2026-11-29",
@@ -464,6 +469,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.170",
+      "date": "2026-11-30",
+      "message": "fix(ui): Startbild beim App-Start auf iOS sichtbar statt schwarzem Bildschirm"
+    },
     {
       "version": "v2.169",
       "date": "2026-11-29",
