@@ -184,7 +184,7 @@ test('landing page shows the kilometre and stage split derived from the stage fi
   const withFerryKm = buildTourOverview([day(1, { kilometer: 100 }), day(2, { kilometer: 40 }, 'Fähre.')], baseInfo({ kern_highlights: [{ tag: 1 }] }));
   assert.match(pageText(render([day(1, { kilometer: 100 }), day(2, { kilometer: 40 }, 'Fähre.')], baseInfo())), /· 40 km Fähre/);
   assert.equal(withFerryKm.ferryKm, 40);
-  assert.equal(normalizeText(document.querySelector('.tour-intro-mobile')), 'Unsere Tour, dein Abenteuer!');
+  assert.equal(normalizeText(document.querySelector('.tour-intro-mobile')), 'Deine Tour, unser Abenteuer!');
   assert.doesNotMatch(pageText(document), /Dein Abenteuer\./);
 });
 

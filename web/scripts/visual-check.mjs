@@ -514,7 +514,7 @@ async function runLandingChecks(page, record, shot) {
         && breakdown.lines[1] === '22 Etappen · 4 Auto · 17 Motorrad · 1 Fähre'
       : breakdown.blocks === 0 && breakdown.bento.length === 4 && breakdown.bento[0] === 'Strecke gesamt 4.825 km'
         && breakdown.bento[1] === 'Motorrad 2.823 km' && breakdown.bento[2] === 'Auto 2.002 km' && breakdown.splitParts === 2
-        && breakdown.mobileSubtitle === 'Unsere Tour, dein Abenteuer!'),
+        && breakdown.mobileSubtitle === 'Deine Tour, unser Abenteuer!'),
     `${breakdown.lines.join(' | ') || breakdown.bento.join(' | ')}; Balkenteile=${breakdown.splitParts}; Untertitel mobil=${breakdown.mobileSubtitle ?? 'ausgeblendet (Desktop)'}`);
   const firstScreen = await page.evaluate(() => {
     const rect = (selector) => {
