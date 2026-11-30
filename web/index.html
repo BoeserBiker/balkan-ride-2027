@@ -9,7 +9,10 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Balkan-Ride 2027" />
-    <style>html { background: #0f172a; }</style>
+    <style>html { background: #0f172a; }
+      .app-splash { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: #0f172a; transition: opacity .25s ease; }
+      .app-splash img { width: 96px; height: 96px; border-radius: 20px; }
+      .app-splash-hidden { opacity: 0; pointer-events: none; }</style>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg?v=4" />
     <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="%BASE_URL%splash/splash-750x1334.png" />
@@ -28,6 +31,7 @@
     <title>Balkan-Ride 2027 – Roadbook</title>
   </head>
   <body>
+    <div class="app-splash" aria-hidden="true"><img src="%BASE_URL%favicon.svg?v=4" alt="" width="96" height="96" /></div>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

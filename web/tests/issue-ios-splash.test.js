@@ -95,3 +95,19 @@ test('service worker caches only requested splash images and reuses them offline
   assert.equal(await fallback.text(), 'fresh response');
   assert.equal(fallback.headers.get('X-Offline-Fallback'), 'true');
 });
+
+test('in-page splash is visible before JavaScript and removed after the app rendered', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const main = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
+  const splashIndex = html.indexOf('class="app-splash"');
+  assert.ok(splashIndex > -1, 'Splash-Element fehlt');
+  assert.ok(splashIndex < html.indexOf('<div id="app">'), 'Splash muss vor der App stehen');
+  assert.ok(html.indexOf('<body>') < splashIndex);
+  assert.match(html, /\.app-splash \{[^}]*position: fixed[^}]*z-index: 2000/);
+  assert.match(html, /\.app-splash \{[^}]*background: #0f172a/);
+  assert.doesNotMatch(html, /\.app-splash \{[^}]*display: none/);
+  assert.match(html, /\.app-splash-hidden \{[^}]*opacity: 0/);
+  assert.match(main, /querySelector\('\.app-splash'\)/);
+  assert.match(main, /classList\.add\('app-splash-hidden'\)/);
+  assert.match(main, /splash\.remove\(\)/);
+});
