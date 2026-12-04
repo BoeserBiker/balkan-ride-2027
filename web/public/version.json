@@ -1,7 +1,12 @@
 {
-  "version": "v2.170",
-  "serviceWorkerCache": "v183",
+  "version": "v2.171",
+  "serviceWorkerCache": "v184",
   "serviceWorkerHistory": [
+    {
+      "version": "v184",
+      "date": "2026-12-04",
+      "message": "Logistik: Themen-Navigationsbuttons entfernt"
+    },
     {
       "version": "v183",
       "date": "2026-11-30",
@@ -470,7 +475,7 @@
   ],
   "history": [
     {
-      "version": "v2.170",
+      "version": "v2.171",
       "date": "2026-11-30",
       "message": "fix(ui): Startbild beim App-Start auf iOS sichtbar statt schwarzem Bildschirm"
     },

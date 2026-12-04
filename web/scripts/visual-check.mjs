@@ -1323,8 +1323,7 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
           && m.columns === (viewport.width >= 900 ? 2 : 1)
           && !m.broken.length && !m.clipping && !m.overflow && !m.collisions),
         measurements.map((m) => `${m.step}/5: Karten=${m.cards}, Spalten=${m.columns}, Touch=${m.targets}, Titel=${m.stacked}, Wortbrüche=${m.broken.join(',') || '0'}, Clip=${m.clipping}, Überlauf=${m.overflow}, Kollision=${m.collisions}`).join(' | '));
-      await page.locator('#logistics-navigation button').nth(1).click();
-      const navigationWorks = await page.evaluate(() => document.activeElement?.id === 'logistics-topic-2');
+      const navigationRemoved = await page.locator('#logistics-navigation').count() === 0;
       const firstCheck = page.locator('.logistics-check-item input').first();
       const initiallyChecked = await firstCheck.isChecked();
       await firstCheck.setChecked(!initiallyChecked);
@@ -1333,9 +1332,9 @@ async function checkViewport(browser, origin, viewport, results, screenshots) {
       const restored = await page.locator('.logistics-check-item input').first().isChecked();
       const restoredProgress = await page.locator('#logistics-progress').innerText();
       await page.locator('.logistics-check-item input').first().setChecked(initiallyChecked);
-      record('Logistik: Schnellnavigation, Fortschritt und persistente Häkchen',
-        navigationWorks && restored === !initiallyChecked && restoredProgress === changedProgress,
-        `Navigation=${navigationWorks}; nach Neustart=${restored}; Fortschritt=${restoredProgress}`);
+      record('Logistik: keine Schnellnavigation, Fortschritt und persistente Häkchen',
+        navigationRemoved && restored === !initiallyChecked && restoredProgress === changedProgress,
+        `Navigation entfernt=${navigationRemoved}; nach Neustart=${restored}; Fortschritt=${restoredProgress}`);
     }
     if (view.id === 'media') {
       const baseline = await page.evaluate(collectMediaTextOverflow);
