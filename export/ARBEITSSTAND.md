@@ -7,12 +7,13 @@
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-12-06): App-Version `v2.170`, Service-Worker-Cache `v183`
+- Web-Stand (Datei-Stand 2026-12-06): App-Version `v2.172`, Service-Worker-Cache `v185`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
-  Feature-Branch `feature/issue-44`). Die Schnellnavigation in der Logistik
+  Feature-Branch `feature/issue-44`, PR #45 offen). Die Schnellnavigation in der Logistik
   wurde entfernt; Fortschritt und persistente Checklisten-Häkchen bleiben
   erhalten. 94/94 Node-Tests, Produktionsbuild und 363/363 Visual-Prüfungen
-  bestanden lokal am 2026-12-06. PR, CI und Live-Abnahme stehen noch aus. Die App
+  bestanden lokal am 2026-12-06. GitHub meldet für PR #45 keine Checks;
+  Merge/Pages-Deploy und Live-Abnahme stehen aus. Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
   die 22 Roadbook-Tage; das Hauptmenü zeigt dafür „Tourübersicht“ ab 768 px
   und „Tour“ darunter. Daneben bestehen die Ansichten Etappen/Galerie/Logistik, einen 5-Stufen-
@@ -197,11 +198,11 @@
 - Regressionstest prüft, dass keine Navigation und keine Buttons im
   Checklisten-Renderer erzeugt werden. Der Playwright-Check prüft ebenfalls,
   dass die Navigation fehlt und Fortschritt/Häkchen nach Neuladen funktionieren.
-- App-Version `v2.170`, Service-Worker-Cache `v183`. Lokal am 2026-12-06:
+- App-Version `v2.172`, Service-Worker-Cache `v185`. Lokal am 2026-12-06:
   94/94 Node-Tests, Produktionsbuild und 363/363 Visual-Prüfungen bestanden.
   Bericht und Screenshots liegen unter `web/.visual-report/`.
-- Offen: Pull Request, GitHub-Actions-/Pages-Prüfung und Live-Abnahme. Es
-  wurden keine realen Geräte- oder Offline-Tests durchgeführt.
+- PR #45 ist offen. GitHub meldet keine PR-Checks; Pages-Deployment nach Merge
+  und Live-Abnahme stehen aus. Es wurden keine realen Geräte- oder Offline-Tests durchgeführt.
 
 ### 2026-11-29 – Update-Dialog reagiert sofort; D19-Internnotiz entfernt
 

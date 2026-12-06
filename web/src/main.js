@@ -1269,6 +1269,14 @@ async function startApp() {
     `;
   }
 
+  const splash = document.querySelector('.app-splash');
+  if (splash) {
+    requestAnimationFrame(() => {
+      splash.classList.add('app-splash-hidden');
+      setTimeout(() => splash.remove(), 300);
+    });
+  }
+
   const updateChecks = initializeUpdateChecks();
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
