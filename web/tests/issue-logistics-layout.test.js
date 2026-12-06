@@ -21,8 +21,8 @@ test('logistics content omits internal D19 elevation notes', () => {
   assert.doesNotMatch(markdown, /D19 Seetag|hoehenmeter:\s*0|GPS-Linie über See/);
 });
 
-test('logistics preserves stored checks and updates progress and topic navigation', () => {
-  const { document, Event } = parseHTML('<main><p id="logistics-progress"></p><nav id="logistics-navigation"></nav><div id="logistics-checklist"></div></main>');
+test('logistics preserves stored checks and updates progress without topic navigation', () => {
+  const { document, Event } = parseHTML('<main><p id="logistics-progress"></p><div id="logistics-checklist"></div></main>');
   const saved = new Map([['balkan-ride-2027-logistics', JSON.stringify({ 0: true })]]);
   const previousStorage = globalThis.localStorage;
   globalThis.localStorage = { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) };
@@ -33,7 +33,8 @@ test('logistics preserves stored checks and updates progress and topic navigatio
     const cards = container.querySelectorAll('.logistics-card');
     const checks = container.querySelectorAll('input[type="checkbox"]');
     assert.equal(cards.length, 6);
-    assert.equal(document.querySelectorAll('#logistics-navigation button').length, cards.length);
+    assert.equal(document.querySelectorAll('#logistics-navigation').length, 0);
+    assert.equal(container.querySelectorAll('button').length, 0);
     assert.equal(checks.length, 17);
     assert.equal(checks[0].checked, true);
     assert.equal(document.querySelector('#logistics-progress').textContent, '1 von 17 Punkten erledigt');

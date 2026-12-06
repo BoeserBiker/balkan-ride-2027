@@ -1,15 +1,18 @@
 ## Arbeitsstand – Balkan-Ride 2027
 
-**Stand:** 2026-11-29
+**Stand:** 2026-12-06
 
 **Workspace:** `Balkan-Ride-2027`  
 **Leitdokument:** [.github/Dokumentationskonzept.md](../.github/Dokumentationskonzept.md)
 
 ## Aktueller Stand
 
-- Web-Stand (Datei-Stand 2026-11-29): App-Version `v2.169`, Service-Worker-Cache `v182`
+- Web-Stand (Datei-Stand 2026-12-06): App-Version `v2.170`, Service-Worker-Cache `v183`
   (synchron laut `web/public/version.json` und `web/public/sw.js`,
-  Rebase auf `origin/main` abgeschlossen). Die App
+  Feature-Branch `feature/issue-44`). Die Schnellnavigation in der Logistik
+  wurde entfernt; Fortschritt und persistente Checklisten-Häkchen bleiben
+  erhalten. 94/94 Node-Tests, Produktionsbuild und 363/363 Visual-Prüfungen
+  bestanden lokal am 2026-12-06. PR, CI und Live-Abnahme stehen noch aus. Die App
   startet auf einer **Tourübersicht** (`#start`, P01/P02) mit Direkteinstieg in
   die 22 Roadbook-Tage; das Hauptmenü zeigt dafür „Tourübersicht“ ab 768 px
   und „Tour“ darunter. Daneben bestehen die Ansichten Etappen/Galerie/Logistik, einen 5-Stufen-
@@ -185,6 +188,20 @@
   ausgeschlossen und werden bei einem Git-Klon nicht übertragen.
 
 ## Chronologie
+
+### 2026-12-06 – Logistik-Schnellnavigation für Issue #44 entfernt
+
+- Die Themen-Navigationsbuttons einschließlich Render-/Klicklogik und CSS
+  entfernt. Die sechs Logistikkarten, ihre Überschriften, Checklisten,
+  gespeicherten Häkchen und Fortschrittsanzeige bleiben erhalten.
+- Regressionstest prüft, dass keine Navigation und keine Buttons im
+  Checklisten-Renderer erzeugt werden. Der Playwright-Check prüft ebenfalls,
+  dass die Navigation fehlt und Fortschritt/Häkchen nach Neuladen funktionieren.
+- App-Version `v2.170`, Service-Worker-Cache `v183`. Lokal am 2026-12-06:
+  94/94 Node-Tests, Produktionsbuild und 363/363 Visual-Prüfungen bestanden.
+  Bericht und Screenshots liegen unter `web/.visual-report/`.
+- Offen: Pull Request, GitHub-Actions-/Pages-Prüfung und Live-Abnahme. Es
+  wurden keine realen Geräte- oder Offline-Tests durchgeführt.
 
 ### 2026-11-29 – Update-Dialog reagiert sofort; D19-Internnotiz entfernt
 

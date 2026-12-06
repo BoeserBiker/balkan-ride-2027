@@ -15,38 +15,18 @@ export function renderLogisticsChecklist({ container, markdown, marked, DOMPurif
   container.innerHTML = DOMPurify.sanitize(marked.parse(markdown));
   container.querySelector(':scope > h1')?.remove();
   const document = container.ownerDocument;
-  const navigation = document.querySelector('#logistics-navigation');
   const progress = document.querySelector('#logistics-progress');
-  navigation.replaceChildren();
   const headings = [...container.querySelectorAll(':scope > h2')];
-  const shortTopics = [
-    [/Papiere & Dokumente/i, 'Papiere'],
-    [/Technische Routen-Realität & Navigation/i, 'Navigation'],
-    [/Infrastruktur vor Ort/i, 'Sprit & Pannen'],
-    [/Recruiting & Gruppenpsychologie/i, 'Mitfahrer'],
-    [/Final-Plan V7: Buchungen/i, 'Buchungen'],
-    [/V7-Routenwerte/i, 'Routenwerte'],
-  ];
   headings.forEach((heading, index) => {
     const section = document.createElement('section');
     section.className = 'logistics-card';
     heading.id = `logistics-topic-${index + 1}`;
-    heading.tabIndex = -1;
     section.setAttribute('aria-labelledby', heading.id);
     heading.before(section);
     section.append(heading);
     while (section.nextElementSibling && section.nextElementSibling.tagName !== 'H2') {
       section.append(section.nextElementSibling);
     }
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = shortTopics.find(([pattern]) => pattern.test(heading.textContent))?.[1]
-      ?? heading.textContent.replace(/^\d+\.\s*/, '').trim();
-    button.addEventListener('click', () => {
-      heading.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      heading.focus({ preventScroll: true });
-    });
-    navigation.append(button);
   });
   const state = readChecklistState();
   const checkboxes = [...container.querySelectorAll('input[type="checkbox"]')];

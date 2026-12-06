@@ -1,7 +1,17 @@
 {
-  "version": "v2.169",
-  "serviceWorkerCache": "v182",
+  "version": "v2.171",
+  "serviceWorkerCache": "v184",
   "serviceWorkerHistory": [
+    {
+      "version": "v184",
+      "date": "2026-12-06",
+      "message": "docs: CI- und Live-Status des Update-Fixes festhalten"
+    },
+    {
+      "version": "v183",
+      "date": "2026-12-06",
+      "message": "fix(logistics): topic navigation removed (issue #44)"
+    },
     {
       "version": "v182",
       "date": "2026-11-29",
@@ -464,6 +474,16 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.171",
+      "date": "2026-12-06",
+      "message": "docs: CI- und Live-Status des Update-Fixes festhalten"
+    },
+    {
+      "version": "v2.170",
+      "date": "2026-12-06",
+      "message": "fix(logistics): topic navigation removed (issue #44)"
+    },
     {
       "version": "v2.169",
       "date": "2026-11-29",

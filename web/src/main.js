@@ -370,7 +370,6 @@ function renderShell() {
           <p>Die wichtigsten Punkte für Papiere, Pässe, Sprit und Schrauberei.</p>
         </div>
         <p id="logistics-progress" class="logistics-progress" role="status" aria-live="polite"></p>
-        <nav id="logistics-navigation" class="logistics-navigation" aria-label="Logistik-Themen"></nav>
         <div id="logistics-checklist" class="checklist-grid"></div>
         <p class="checklist-note">Eure Häkchen werden auf diesem Gerät gespeichert.</p>
       </section>
