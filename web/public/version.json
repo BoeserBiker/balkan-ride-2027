@@ -1,7 +1,17 @@
 {
-  "version": "v2.170",
-  "serviceWorkerCache": "v183",
+  "version": "v2.172",
+  "serviceWorkerCache": "v185",
   "serviceWorkerHistory": [
+    {
+      "version": "v185",
+      "date": "2026-12-06",
+      "message": "fix(logistics): remove topic navigation for issue #44"
+    },
+    {
+      "version": "v184",
+      "date": "2026-12-06",
+      "message": "Logistik-Themennavigation entfernt und Checklisten-Fortschritt beibehalten"
+    },
     {
       "version": "v183",
       "date": "2026-11-30",
@@ -469,6 +479,16 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.172",
+      "date": "2026-12-06",
+      "message": "fix(logistics): remove topic navigation for issue #44"
+    },
+    {
+      "version": "v2.171",
+      "date": "2026-12-06",
+      "message": "Logistik-Themennavigation entfernt und Checklisten-Fortschritt beibehalten"
+    },
     {
       "version": "v2.170",
       "date": "2026-11-30",
