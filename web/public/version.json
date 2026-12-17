@@ -1,7 +1,12 @@
 {
-  "version": "v2.172",
-  "serviceWorkerCache": "v185",
+  "version": "v2.173",
+  "serviceWorkerCache": "v186",
   "serviceWorkerHistory": [
+    {
+      "version": "v186",
+      "date": "2026-12-07",
+      "message": "fix(ui): Ukrainische Flagge aus der Kartenattribution entfernt"
+    },
     {
       "version": "v185",
       "date": "2026-12-06",
@@ -479,6 +484,11 @@
     }
   ],
   "history": [
+    {
+      "version": "v2.173",
+      "date": "2026-12-07",
+      "message": "fix(ui): Ukrainische Flagge aus der Kartenattribution entfernt"
+    },
     {
       "version": "v2.172",
       "date": "2026-12-06",

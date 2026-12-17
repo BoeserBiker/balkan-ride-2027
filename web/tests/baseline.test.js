@@ -70,6 +70,16 @@ const baselineChecks = [
       assert.match(viteConfig, /fileName:\s*'roadbook-data\.json'/);
     },
   },
+  {
+    name: 'maps replace the Leaflet attribution prefix (no flag symbol)',
+    async run() {
+      const mapSource = await readFile(new URL('../src/map.js', import.meta.url), 'utf8');
+      const calls = mapSource.match(/map\.attributionControl\.setPrefix\(ATTRIBUTION_PREFIX\)/g) ?? [];
+      assert.equal(calls.length, 2, 'Tour- und Roadbook-Karte setzen den Prefix');
+      assert.match(mapSource, /const ATTRIBUTION_PREFIX = '<a href="https:\/\/leafletjs\.com"[^']*>Leaflet<\/a>';/);
+      assert.match(mapSource, /openstreetmap\.org\/copyright/);
+    },
+  },
 ];
 
 for (const { name, run } of baselineChecks) {
