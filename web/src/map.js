@@ -120,10 +120,14 @@ export function tourFitOptions(mobile) {
   return { paddingTopLeft: [14, 14], paddingBottomRight: [14, mobile ? 34 : 14], animate: false };
 }
 
+// Leaflet blendet im Standard-Prefix eine Flagge ein; hier nur der reine Text-Link ohne Symbol.
+const ATTRIBUTION_PREFIX = '<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>';
+
 export function createTourMap(L, days, statusElement) {
   // zoomSnap 0.25: fitBounds rastet sonst auf ganze Zoomstufen und lässt bis zur Hälfte der Karte leer.
   const map = L.map('tour-map', { zoomControl: false, scrollWheelZoom: false, zoomSnap: 0.25 });
   L.control.zoom({ position: 'topright' }).addTo(map);
+  map.attributionControl.setPrefix(ATTRIBUTION_PREFIX);
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -281,6 +285,7 @@ export function createRoadbookMap(L, days, statusElement, downloadElement) {
   }
 
   L.control.zoom({ position: 'topright' }).addTo(map);
+  map.attributionControl.setPrefix(ATTRIBUTION_PREFIX);
   L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
